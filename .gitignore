@@ -38,3 +38,9 @@ out/
 
 src/main/resources/static/*
 .coderabbit.yaml
+
+### 비밀 값 ###
+.env
+.env.*
+!.env.example
+*.pem

@@ -1,0 +1,31 @@
+# 테스트 전용 설정: 실제 DB, S3, 구글 계정 없이 실행
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=MySQL;NON_KEYWORDS=USER;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+jwt:
+  # 테스트에서만 쓰는 값 (BASE64)
+  secret: dGVzdC1vbmx5LXNlY3JldC1rZXktZG8tbm90LXVzZS1pbi1wcm9kdWN0aW9u
+  access-token-expiration: 3600000
+  refresh-token-expiration: 1209600000
+
+cors:
+  allowed-origins: http://localhost:5500
+
+google:
+  oauth:
+    client-id: test-client-id
+
+app:
+  s3:
+    bucket: test-bucket
+    region: ap-northeast-2
+    root-prefix: profile-images
+    cloudfront-domain: ""
+    presign-seconds: 3600
