@@ -37,6 +37,16 @@ google:
   oauth:
     client-id: ${GOOGLE_CLIENT_ID}
 
+upstage:
+  api-key: ${UPSTAGE_API_KEY}
+
+kakao:
+  rest-api-key: ${KAKAO_REST_API_KEY}
+
+# 공공데이터포털 '국세청_사업자등록정보 진위확인 및 상태조회 서비스'의 디코딩 인증키
+nts:
+  service-key: ${NTS_SERVICE_KEY}
+
 app:
   s3:
     bucket: ${BUCKET_NAME}
