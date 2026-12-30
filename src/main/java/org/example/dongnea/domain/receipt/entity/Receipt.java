@@ -9,7 +9,14 @@ import org.example.dongnea.domain.user.entity.User;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "receipt")
+@Table(
+        name = "receipt",
+        // 같은 영수증 중복 저장 방지
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_receipt_business_purchased_amount",
+                columnNames = {"business_number", "purchased_at", "amount"}
+        )
+)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)

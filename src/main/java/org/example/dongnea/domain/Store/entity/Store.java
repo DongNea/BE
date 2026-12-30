@@ -56,6 +56,10 @@ public class Store extends BaseEntity {
     @Column(name = "image_urls")
     private List<String> imageUrls;
 
+    // 매장 아이콘 (아직 만들지 않았으면 null)
+    @Column(name = "icon_url", length = 2048)
+    private String iconUrl;
+
     // 광고 여부
     @Column(name = "is_sponsored", nullable = false)
     private boolean sponsored;
