@@ -48,7 +48,8 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/api/healthCheck",
-                                "/google-login-test.html"
+                                "/google-login-test.html",
+                                "/receipt-test.html"
                         ).permitAll()
 
                         // GET 전용 읽기 허용 API

@@ -22,6 +22,15 @@ google:
   oauth:
     client-id: test-client-id
 
+upstage:
+  api-key: test-key
+
+kakao:
+  rest-api-key: test-key
+
+nts:
+  service-key: test-key
+
 app:
   s3:
     bucket: test-bucket
