@@ -27,9 +27,21 @@ public class UserItem {
     @JoinColumn(name = "receipt_id")
     private Receipt receipt;
 
-    private Long gachaRecordId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "gacha_record_id", unique = true)
+    private org.example.dongnea.domain.gacha.GachaRecord gachaRecord;
     @Enumerated(EnumType.STRING)
     private AcquisitionType acquisitionType;
     @Column(nullable = false)
     private LocalDateTime acquiredAt;
+
+    public static UserItem fromDraw(org.example.dongnea.domain.gacha.GachaRecord draw) {
+        UserItem copy = new UserItem();
+        copy.user = draw.getUser();
+        copy.item = draw.getItem();
+        copy.acquisitionType = AcquisitionType.GACHA;
+        copy.gachaRecord = draw;
+        copy.acquiredAt = draw.getCreatedAt();
+        return copy;
+    }
 }
