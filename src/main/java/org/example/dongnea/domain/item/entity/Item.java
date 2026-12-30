@@ -6,6 +6,7 @@ import org.example.dongnea.domain.user.entity.User;
 import java.time.LocalDateTime;
 
 @Entity
+@lombok.Getter
 @Table(name = "items")
 public class Item {
     @Id
