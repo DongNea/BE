@@ -37,7 +37,6 @@ out/
 .vscode/
 
 src/main/resources/static/*
-.coderabbit.yaml
 
 ### 비밀 값 ###
 .env
