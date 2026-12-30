@@ -64,6 +64,13 @@ public class User extends BaseEntity {
                 .build();
     }
 
+    public void spendTickets(int amount) {
+        if (amount <= 0 || ticketBalance < amount) {
+            throw new IllegalArgumentException("티켓 사용량이 올바르지 않습니다.");
+        }
+        ticketBalance -= amount;
+    }
+
     // 닉네임 수정
     public void updateName(String name) {
         this.name = name;
