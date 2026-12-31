@@ -1,9 +1,9 @@
-package org.example.dongnea.domain.Store.entity;
+package org.example.dongnea.domain.store.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
 import org.example.dongnea.common.entity.BaseEntity;
-import org.example.dongnea.domain.Store.enums.StoreCategory;
+import org.example.dongnea.domain.store.enums.StoreCategory;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -31,8 +31,9 @@ public class Store extends BaseEntity {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
+    // 카카오맵 카테고리가 없거나 StoreCategory에 없는 업종이면 null
     @Enumerated(EnumType.STRING)
-    @Column(name = "category", nullable = false)
+    @Column(name = "category")
     private StoreCategory category;
 
     @Column(name = "address", nullable = false, length = 255)

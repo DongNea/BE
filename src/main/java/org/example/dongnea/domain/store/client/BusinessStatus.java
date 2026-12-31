@@ -1,4 +1,4 @@
-package org.example.dongnea.domain.Store.client;
+package org.example.dongnea.domain.store.client;
 
 public enum BusinessStatus {
     ACTIVE,

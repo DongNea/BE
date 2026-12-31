@@ -3,14 +3,14 @@ package org.example.dongnea.domain.receipt;
 import org.example.dongnea.common.exception.CustomException;
 import org.example.dongnea.common.response.BaseCode;
 import org.example.dongnea.common.s3.S3Uploader;
-import org.example.dongnea.domain.Store.client.BusinessStatus;
-import org.example.dongnea.domain.Store.client.BusinessStatusClient;
-import org.example.dongnea.domain.Store.client.KakaoPlace;
-import org.example.dongnea.domain.Store.client.KakaoPlaceClient;
-import org.example.dongnea.domain.Store.entity.Store;
-import org.example.dongnea.domain.Store.enums.StoreCategory;
-import org.example.dongnea.domain.Store.exception.StoreErrorCode;
-import org.example.dongnea.domain.Store.repository.StoreRepository;
+import org.example.dongnea.domain.store.client.BusinessStatus;
+import org.example.dongnea.domain.store.client.BusinessStatusClient;
+import org.example.dongnea.domain.store.client.KakaoPlace;
+import org.example.dongnea.domain.store.client.KakaoPlaceClient;
+import org.example.dongnea.domain.store.entity.Store;
+import org.example.dongnea.domain.store.enums.StoreCategory;
+import org.example.dongnea.domain.store.exception.StoreErrorCode;
+import org.example.dongnea.domain.store.repository.StoreRepository;
 import org.example.dongnea.domain.receipt.dto.ReceiptInfo;
 import org.example.dongnea.domain.receipt.util.ReceiptOcrClient;
 import org.example.dongnea.domain.receipt.dto.response.ReceiptVerifyResponse;
@@ -95,6 +95,16 @@ class ReceiptServiceTest {
     }
 
     @Test
+    void 카테고리가_없는_매장도_인증하고_저장한다() {
+        givenPlace(null);
+
+        ReceiptVerifyResponse response = receiptService.verify(userId, image);
+
+        assertThat(response.store().category()).isNull();
+        assertThat(storeRepository.findByExternalPlaceId("place-1").orElseThrow().getCategory()).isNull();
+    }
+
+    @Test
     void 등록된_매장이면_아이콘을_반환한다() {
         Store store = Store.create("place-1", "동네카페", StoreCategory.CAFE, "서울",
                 BigDecimal.ONE, BigDecimal.ONE, null, null);
@@ -136,9 +146,6 @@ class ReceiptServiceTest {
 
         given(businessStatusClient.getStatus(any())).willReturn(BusinessStatus.UNREGISTERED);
         assertError(StoreErrorCode.UNREGISTERED_BUSINESS);
-
-        givenPlace(null);
-        assertError(StoreErrorCode.UNSUPPORTED_CATEGORY);
 
         given(kakaoPlaceClient.findStore(any(), any())).willReturn(Optional.empty());
         assertError(StoreErrorCode.STORE_NOT_FOUND);

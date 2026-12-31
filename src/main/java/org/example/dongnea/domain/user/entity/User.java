@@ -5,6 +5,8 @@ import lombok.*;
 import org.example.dongnea.common.entity.BaseEntity;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,6 +17,8 @@ import java.util.List;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder(access = AccessLevel.PRIVATE)
 public class User extends BaseEntity {
+
+    private static final LocalTime DEFAULT_DAILY_QUEST_TIME = LocalTime.of(9, 0);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -50,6 +54,10 @@ public class User extends BaseEntity {
     @Column(name = "onboarding_completed", nullable = false)
     private boolean onboardingCompleted;
 
+    // 매일 일일 퀘스트를 받을 시간 (설정하지 않았으면 null)
+    @Column(name = "daily_quest_time")
+    private LocalTime dailyQuestTime;
+
     @Builder.Default
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RefreshToken> refreshTokens = new ArrayList<>();
@@ -69,6 +77,22 @@ public class User extends BaseEntity {
             throw new IllegalArgumentException("티켓 사용량이 올바르지 않습니다.");
         }
         ticketBalance -= amount;
+    }
+
+    public void addTickets(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("티켓 지급량이 올바르지 않습니다.");
+        }
+        ticketBalance += amount;
+    }
+
+    // 설정하지 않은 사용자는 기본 시간을 사용
+    public LocalTime getDailyQuestTime() {
+        return dailyQuestTime == null ? DEFAULT_DAILY_QUEST_TIME : dailyQuestTime;
+    }
+
+    public void updateDailyQuestTime(LocalTime dailyQuestTime) {
+        this.dailyQuestTime = dailyQuestTime.truncatedTo(ChronoUnit.MINUTES);
     }
 
     // 닉네임 수정
