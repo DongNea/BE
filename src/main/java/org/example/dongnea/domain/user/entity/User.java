@@ -3,6 +3,7 @@ package org.example.dongnea.domain.user.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.example.dongnea.common.entity.BaseEntity;
+import org.example.dongnea.domain.user.enums.Language;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -31,6 +32,7 @@ public class User extends BaseEntity {
     @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
 
+    // 닉네임. 온보딩 전에는 구글 계정 이름
     @Column(name = "name", nullable = false, length = 30)
     private String name;
 
@@ -53,6 +55,11 @@ public class User extends BaseEntity {
     // 온보딩 여부
     @Column(name = "onboarding_completed", nullable = false)
     private boolean onboardingCompleted;
+
+    // 사용할 언어 (설정하지 않았으면 null)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "language")
+    private Language language;
 
     // 매일 일일 퀘스트를 받을 시간 (설정하지 않았으면 null)
     @Column(name = "daily_quest_time")
@@ -84,6 +91,22 @@ public class User extends BaseEntity {
             throw new IllegalArgumentException("티켓 지급량이 올바르지 않습니다.");
         }
         ticketBalance += amount;
+    }
+
+    // 설정하지 않은 사용자는 한국어를 사용
+    public Language getLanguage() {
+        return language == null ? Language.KO : language;
+    }
+
+    // profileImageUrl이 null이면 기본 프로필
+    public void completeOnboarding(String nickname, Language language, String profileImageUrl,
+                                   String consentVersion, LocalDateTime consentAt) {
+        this.name = nickname;
+        this.language = language;
+        this.profileImageUrl = profileImageUrl;
+        this.consentVersion = consentVersion;
+        this.consentAt = consentAt;
+        this.onboardingCompleted = true;
     }
 
     // 설정하지 않은 사용자는 기본 시간을 사용
