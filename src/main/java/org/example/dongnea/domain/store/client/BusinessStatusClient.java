@@ -1,9 +1,9 @@
-package org.example.dongnea.domain.Store.client;
+package org.example.dongnea.domain.store.client;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.extern.slf4j.Slf4j;
 import org.example.dongnea.common.exception.CustomException;
-import org.example.dongnea.domain.Store.exception.StoreErrorCode;
+import org.example.dongnea.domain.store.exception.StoreErrorCode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;

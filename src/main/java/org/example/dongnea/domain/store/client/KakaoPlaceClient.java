@@ -1,10 +1,9 @@
-package org.example.dongnea.domain.Store.client;
+package org.example.dongnea.domain.store.client;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.extern.slf4j.Slf4j;
 import org.example.dongnea.common.exception.CustomException;
-import org.example.dongnea.domain.Store.enums.StoreCategory;
-import org.example.dongnea.domain.Store.exception.StoreErrorCode;
+import org.example.dongnea.domain.store.exception.StoreErrorCode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -15,7 +14,7 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 
-// 카카오 로컬 API로 영수증의 매장이 실제로 있는지 확인
+// 카카오 로컬 API로 매장을 검색
 @Slf4j
 @Component
 public class KakaoPlaceClient {
@@ -64,6 +63,21 @@ public class KakaoPlaceClient {
         }
     }
 
+    // 지점 주변에서 해당 카테고리의 매장을 가까운 순으로 최대 15곳 검색
+    public List<KakaoPlace> findNearby(KakaoCategory category, double latitude, double longitude, int radiusMeters) {
+        try {
+            return documents(restClient.get()
+                    .uri("/v2/local/search/category.json?category_group_code={code}&x={x}&y={y}&radius={radius}&sort=distance",
+                            category.getCode(), longitude, latitude, radiusMeters)
+                    .retrieve()
+                    .body(SearchResponse.class))
+                    .stream().map(KakaoPlaceClient::toPlace).toList();
+        } catch (RestClientException e) {
+            log.error("카카오 주변 매장 검색 실패", e);
+            throw new CustomException(StoreErrorCode.STORE_CHECK_FAILED);
+        }
+    }
+
     private static List<Document> documents(SearchResponse response) {
         return response == null || response.documents() == null ? List.of() : response.documents();
     }
@@ -85,19 +99,9 @@ public class KakaoPlaceClient {
                 ? place.addressName()
                 : place.roadAddressName();
 
-        return new KakaoPlace(place.id(), place.placeName(), toCategory(place.categoryGroupCode()), address,
+        return new KakaoPlace(place.id(), place.placeName(), KakaoCategory.toStoreCategory(place.categoryGroupCode()), address,
                 new BigDecimal(place.y()).setScale(7, RoundingMode.HALF_UP),
                 new BigDecimal(place.x()).setScale(7, RoundingMode.HALF_UP));
-    }
-
-    private static StoreCategory toCategory(String code) {
-        return switch (code == null ? "" : code) {
-            case "FD6" -> StoreCategory.RESTAURANT;
-            case "CE7" -> StoreCategory.CAFE;
-            case "CT1" -> StoreCategory.CULTURE;
-            case "AT4" -> StoreCategory.ATTRACTION;
-            default -> null;
-        };
     }
 
     private record SearchResponse(List<Document> documents) {

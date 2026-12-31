@@ -1,4 +1,4 @@
-package org.example.dongnea.domain.Store.enums;
+package org.example.dongnea.domain.store.enums;
 
 public enum StoreCategory {
     RESTAURANT,

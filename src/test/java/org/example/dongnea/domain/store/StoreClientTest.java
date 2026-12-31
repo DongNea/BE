@@ -1,12 +1,12 @@
-package org.example.dongnea.domain.Store;
+package org.example.dongnea.domain.store;
 
 import org.example.dongnea.common.exception.CustomException;
-import org.example.dongnea.domain.Store.client.BusinessStatus;
-import org.example.dongnea.domain.Store.client.BusinessStatusClient;
-import org.example.dongnea.domain.Store.client.KakaoPlace;
-import org.example.dongnea.domain.Store.client.KakaoPlaceClient;
-import org.example.dongnea.domain.Store.enums.StoreCategory;
-import org.example.dongnea.domain.Store.exception.StoreErrorCode;
+import org.example.dongnea.domain.store.client.BusinessStatus;
+import org.example.dongnea.domain.store.client.BusinessStatusClient;
+import org.example.dongnea.domain.store.client.KakaoPlace;
+import org.example.dongnea.domain.store.client.KakaoPlaceClient;
+import org.example.dongnea.domain.store.enums.StoreCategory;
+import org.example.dongnea.domain.store.exception.StoreErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

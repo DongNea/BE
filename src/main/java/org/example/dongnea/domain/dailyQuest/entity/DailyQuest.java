@@ -3,12 +3,10 @@ package org.example.dongnea.domain.dailyQuest.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.example.dongnea.common.entity.BaseEntity;
-import org.example.dongnea.domain.Store.entity.Store;
+import org.example.dongnea.domain.store.entity.Store;
 import org.example.dongnea.domain.receipt.entity.Receipt;
 import org.example.dongnea.domain.receipt.enums.QuestStatus;
 import org.example.dongnea.domain.user.entity.User;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -78,5 +76,11 @@ public class DailyQuest extends BaseEntity {
                 .status(QuestStatus.OFFERED)
                 .expiresAt(expiresAt)
                 .build();
+    }
+
+    public void complete(Receipt receipt, LocalDateTime completedAt) {
+        this.receipt = receipt;
+        this.completedAt = completedAt;
+        this.status = QuestStatus.COMPLETED;
     }
 }

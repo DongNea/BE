@@ -1,10 +1,10 @@
-package org.example.dongnea.domain.Store.client;
+package org.example.dongnea.domain.store.client;
 
-import org.example.dongnea.domain.Store.enums.StoreCategory;
+import org.example.dongnea.domain.store.enums.StoreCategory;
 
 import java.math.BigDecimal;
 
-// category는 서비스 대상이 아닌 업종이면 null
+// category는 카카오맵 카테고리가 없거나 StoreCategory에 없는 업종이면 null
 public record KakaoPlace(
         String id,
         String name,

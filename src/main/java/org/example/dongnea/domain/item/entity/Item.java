@@ -1,7 +1,7 @@
 package org.example.dongnea.domain.item.entity;
 
 import jakarta.persistence.*;
-import org.example.dongnea.domain.Store.entity.Store;
+import org.example.dongnea.domain.store.entity.Store;
 import org.example.dongnea.domain.user.entity.User;
 import java.time.LocalDateTime;
 

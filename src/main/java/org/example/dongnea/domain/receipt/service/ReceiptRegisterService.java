@@ -2,14 +2,18 @@ package org.example.dongnea.domain.receipt.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.dongnea.common.exception.CustomException;
-import org.example.dongnea.domain.Store.client.KakaoPlace;
-import org.example.dongnea.domain.Store.entity.Store;
-import org.example.dongnea.domain.Store.repository.StoreRepository;
+import org.example.dongnea.domain.store.client.KakaoPlace;
+import org.example.dongnea.domain.store.entity.Store;
+import org.example.dongnea.domain.store.repository.StoreRepository;
+import org.example.dongnea.domain.dailyQuest.entity.DailyQuest;
+import org.example.dongnea.domain.dailyQuest.service.DailyQuestService;
 import org.example.dongnea.domain.receipt.dto.ReceiptInfo;
 import org.example.dongnea.domain.receipt.dto.response.ReceiptVerifyResponse;
 import org.example.dongnea.domain.receipt.entity.Receipt;
 import org.example.dongnea.domain.receipt.exception.ReceiptErrorCode;
 import org.example.dongnea.domain.receipt.repository.ReceiptRepository;
+import org.example.dongnea.domain.user.entity.User;
+import org.example.dongnea.domain.user.exception.AuthErrorCode;
 import org.example.dongnea.domain.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +29,7 @@ public class ReceiptRegisterService {
     private final ReceiptRepository receiptRepository;
     private final StoreRepository storeRepository;
     private final UserRepository userRepository;
+    private final DailyQuestService dailyQuestService;
 
     @Transactional(readOnly = true)
     public void validateNotDuplicate(ReceiptInfo info) {
@@ -47,6 +52,10 @@ public class ReceiptRegisterService {
 
     @Transactional
     public ReceiptVerifyResponse register(Long userId, ReceiptInfo info, KakaoPlace place, String imageUrl) {
+        // 퀘스트 완료 수와 티켓이 동시 요청으로 어긋나지 않도록 먼저 잠금
+        User user = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new CustomException(AuthErrorCode.USER_NOT_FOUND));
+
         // 외부 API를 호출하는 동안 같은 영수증이 저장됐을 수 있어 다시 확인
         validateNotDuplicate(info);
 
@@ -56,9 +65,12 @@ public class ReceiptRegisterService {
                 place.latitude(), place.longitude(), null, null)));
 
         Receipt receipt = receiptRepository.save(Receipt.create(
-                userRepository.getReferenceById(userId), store, imageUrl, info.amount(), info.purchasedAt(),
+                user, store, imageUrl, info.amount(), info.purchasedAt(),
                 info.businessNumber(), info.approvalNumber(), info.transactionNumber()));
 
-        return ReceiptVerifyResponse.of(receipt, store, savedStore.isEmpty());
+        // 오늘의 퀘스트 매장이면 완료 처리하고 티켓 지급
+        DailyQuest completedQuest = dailyQuestService.completeByReceipt(user, receipt).orElse(null);
+
+        return ReceiptVerifyResponse.of(receipt, store, savedStore.isEmpty(), completedQuest);
     }
 }
