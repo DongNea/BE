@@ -95,7 +95,7 @@ public class S3Uploader {
         if (originalFilename == null || originalFilename.isBlank()) {
             return "file";
         }
-        // # 및 ? 문자를 언더스코어(_)로 치환하여 S3 Key 및 URL 안전성 확보
-        return originalFilename.replaceAll("[#?]", "_");
+        // 한글, 공백 등 URL에 그대로 쓸 수 없는 문자를 언더스코어(_)로 치환
+        return originalFilename.replaceAll("[^A-Za-z0-9._-]", "_");
     }
 }

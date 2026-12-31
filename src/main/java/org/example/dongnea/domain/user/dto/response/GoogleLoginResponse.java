@@ -1,6 +1,7 @@
 package org.example.dongnea.domain.user.dto.response;
 
 import org.example.dongnea.domain.user.entity.User;
+import org.example.dongnea.domain.user.enums.Language;
 
 public record GoogleLoginResponse(
         Long userId,
@@ -8,7 +9,9 @@ public record GoogleLoginResponse(
         String email,
         String accessToken,
         String refreshToken,
-        boolean isNewUser
+        boolean isNewUser,
+        boolean onboardingCompleted,    // false면 온보딩 화면으로 이동. name은 닉네임 placeholder로 사용
+        Language language
 ) {
     public static GoogleLoginResponse of(
             User user,
@@ -21,7 +24,9 @@ public record GoogleLoginResponse(
                 user.getEmail(),
                 tokenResponse.accessToken(),
                 tokenResponse.refreshToken(),
-                isNewUser
+                isNewUser,
+                user.isOnboardingCompleted(),
+                user.getLanguage()
         );
     }
 }

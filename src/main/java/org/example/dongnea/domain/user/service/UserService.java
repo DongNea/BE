@@ -8,9 +8,11 @@ import org.example.dongnea.config.jwt.JwtTokenProvider;
 import org.example.dongnea.domain.user.dto.request.GoogleLoginRequest;
 import org.example.dongnea.domain.user.dto.request.TokenRefreshRequest;
 import org.example.dongnea.domain.user.dto.response.GoogleLoginResponse;
+import org.example.dongnea.domain.user.dto.response.OnboardingResponse;
 import org.example.dongnea.domain.user.dto.response.TokenRefreshResponse;
 import org.example.dongnea.domain.user.entity.RefreshToken;
 import org.example.dongnea.domain.user.entity.User;
+import org.example.dongnea.domain.user.enums.Language;
 import org.example.dongnea.domain.user.exception.AuthErrorCode;
 import org.example.dongnea.domain.user.repository.RefreshTokenRepository;
 import org.example.dongnea.domain.user.repository.UserRepository;
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
 
@@ -32,10 +35,14 @@ import java.util.HexFormat;
 @Transactional(readOnly = true)
 public class UserService {
 
+    // 앱에 표시하는 동의 내용이 바뀌면 함께 올림
+    private static final String CONSENT_VERSION = "1.0";
+
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final GoogleIdTokenVerifier googleIdTokenVerifier;
+    private final Clock clock;
 
     @Lazy
     @Autowired
@@ -71,6 +78,19 @@ public class UserService {
                 .orElseThrow(() -> new CustomException(AuthErrorCode.UNAUTHORIZED));
 
         refreshTokenRepository.deleteByUser(user);
+    }
+
+    @Transactional
+    public OnboardingResponse completeOnboarding(Long userId, String nickname, Language language,
+                                                 String profileImageUrl) {
+        User user = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new CustomException(AuthErrorCode.USER_NOT_FOUND));
+        if (user.isOnboardingCompleted()) {
+            throw new CustomException(AuthErrorCode.ALREADY_ONBOARDED);
+        }
+
+        user.completeOnboarding(nickname, language, profileImageUrl, CONSENT_VERSION, LocalDateTime.now(clock));
+        return OnboardingResponse.from(user);
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
