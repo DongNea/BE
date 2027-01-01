@@ -67,7 +67,7 @@ public class NearbyStorePicker {
     }
 
     // 사용자 기준 직선 거리 근사값(m)
-    static double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
+    public static double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
         double dy = (lat2 - lat1) * METERS_PER_DEGREE;
         double dx = (lon2 - lon1) * METERS_PER_DEGREE * Math.cos(Math.toRadians((lat1 + lat2) / 2));
         return Math.hypot(dx, dy);

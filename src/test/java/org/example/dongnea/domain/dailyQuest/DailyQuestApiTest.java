@@ -316,7 +316,8 @@ class DailyQuestApiTest {
         var list = mvc.perform(get("/api/stores/" + storeId + "/items"))
                 .andExpect(jsonPath("$.result.items.length()").value(5));
         for (int i = 0; i < 5; i++) {
-            list.andExpect(jsonPath("$.result.items[" + i + "].imageUrl").value("/images/quest-undiscovered.png"));
+            list.andExpect(jsonPath("$.result.items[" + i + "].imageUrl").value(
+                    "https://dongnea.s3.ap-northeast-2.amazonaws.com/items/default/%EC%84%A0%EB%AC%BC+%EC%83%81%EC%9E%90.png"));
         }
         mvc.perform(get(detail)).andExpect(jsonPath("$.result.canComplete").value(true))
                 .andExpect(jsonPath("$.result.storeName").value(places.get(4)));
@@ -375,7 +376,8 @@ class DailyQuestApiTest {
                             .andExpect(jsonPath("$.result.items[0].state").value("UNOWNED"))
                             .andExpect(jsonPath("$.result.items[0].imageUrl").value("https://signature.png"))
                             .andExpect(jsonPath("$.result.items[1].state").value("UNDISCOVERED"))
-                            .andExpect(jsonPath("$.result.items[1].imageUrl").value("/images/quest-undiscovered.png"));
+                            .andExpect(jsonPath("$.result.items[1].imageUrl").value(
+                                    "https://dongnea.s3.ap-northeast-2.amazonaws.com/items/default/%EC%84%A0%EB%AC%BC+%EC%83%81%EC%9E%90.png"));
                 }
                 int second = uid.equals(firstUser) ? 1 : 2;
                 verifyReceipt("shared", second).andExpect(status().isCreated())
