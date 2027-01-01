@@ -13,7 +13,6 @@ import org.example.dongnea.domain.dailyQuest.entity.DailyQuest;
 import org.example.dongnea.domain.dailyQuest.repository.DailyQuestRepository;
 import org.example.dongnea.domain.receipt.entity.Receipt;
 import org.example.dongnea.domain.receipt.enums.QuestStatus;
-import org.example.dongnea.domain.receipt.repository.ReceiptRepository;
 import org.example.dongnea.domain.ticket.TicketTransaction;
 import org.example.dongnea.domain.user.entity.User;
 import org.example.dongnea.domain.user.exception.AuthErrorCode;
@@ -25,6 +24,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,7 +39,6 @@ public class DailyQuestService {
 
     private final DailyQuestRepository dailyQuestRepository;
     private final StoreRepository storeRepository;
-    private final ReceiptRepository receiptRepository;
     private final UserRepository userRepository;
     private final EntityManager entityManager;
     private final Clock clock;
@@ -129,10 +128,9 @@ public class DailyQuestService {
                 .toList();
         boolean limitReached = completed.size() >= MAX_COMPLETE_COUNT;
 
-        LocalDate today = now.toLocalDate();
-        List<VisitedStore> visitedStores = receiptRepository
-                .findVisitedStores(user.getId(), today.atStartOfDay(), today.plusDays(1).atStartOfDay()).stream()
-                .map(VisitedStore::from)
+        List<VisitedStore> visitedStores = completed.stream()
+                .sorted(Comparator.comparing(DailyQuest::getCompletedAt))
+                .map(quest -> VisitedStore.from(quest.getStore()))
                 .toList();
 
         return new DailyQuestStatusResponse(

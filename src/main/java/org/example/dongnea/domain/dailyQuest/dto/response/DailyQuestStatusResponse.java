@@ -33,7 +33,7 @@ public record DailyQuestStatusResponse(
         LocalDateTime nextAssignAt,
         @Schema(description = "진행 중인 퀘스트. 아직 받지 않았거나 만료됐으면 빈 배열")
         List<Quest> quests,
-        @Schema(description = "오늘 영수증을 인증한 매장")
+        @Schema(description = "이번 일일 퀘스트를 완료한 매장. 먼저 완료한 순")
         List<VisitedStore> todayVisitedStores
 ) {
     public enum State {
