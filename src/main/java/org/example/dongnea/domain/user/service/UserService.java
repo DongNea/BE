@@ -9,6 +9,7 @@ import org.example.dongnea.domain.user.dto.request.GoogleLoginRequest;
 import org.example.dongnea.domain.user.dto.request.TokenRefreshRequest;
 import org.example.dongnea.domain.user.dto.response.GoogleLoginResponse;
 import org.example.dongnea.domain.user.dto.response.OnboardingResponse;
+import org.example.dongnea.domain.user.dto.response.ProfileResponse;
 import org.example.dongnea.domain.user.dto.response.TokenRefreshResponse;
 import org.example.dongnea.domain.user.entity.RefreshToken;
 import org.example.dongnea.domain.user.entity.User;
@@ -93,6 +94,34 @@ public class UserService {
         return OnboardingResponse.from(user);
     }
 
+    public ProfileResponse getProfile(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(AuthErrorCode.USER_NOT_FOUND));
+        return new ProfileResponse(user.getName(), user.getProfileImageUrl());
+    }
+
+    // newImageUrl이 null이면 기존 이미지 유지. 수정하기 전의 이미지 URL을 반환
+    @Transactional
+    public String updateProfile(Long userId, String nickname, String newImageUrl) {
+        User user = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new CustomException(AuthErrorCode.USER_NOT_FOUND));
+        String oldImageUrl = user.getProfileImageUrl();
+
+        user.updateName(nickname);
+        if (newImageUrl != null) {
+            user.updateProfileImageUrl(newImageUrl);
+        }
+        return oldImageUrl;
+    }
+
+    @Transactional
+    public void updateLanguage(Long userId, Language language) {
+        // User는 모든 컬럼을 함께 저장하므로, 동시에 바뀐 티켓 수를 덮어쓰지 않도록 잠금
+        userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new CustomException(AuthErrorCode.USER_NOT_FOUND))
+                .updateLanguage(language);
+    }
+
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public GoogleLoginResponse googleLogin(GoogleLoginRequest request) {
         GoogleIdToken googleIdToken;
@@ -112,6 +141,7 @@ public class UserService {
         String googleId = payload.getSubject(); // Google sub: 고유 식별자
         String email = payload.getEmail();
         String name = (String) payload.get("name");
+        String picture = (String) payload.get("picture");
 
         if (googleId == null
                 || email == null
@@ -121,14 +151,15 @@ public class UserService {
 
         email = email.trim().toLowerCase();
 
-        return self.processGoogleLogin(googleId, email, name);
+        return self.processGoogleLogin(googleId, email, name, picture);
     }
 
     @Transactional
     protected GoogleLoginResponse processGoogleLogin(
             String googleId,
             String email,
-            String name
+            String name,
+            String picture
     ) {
         User user = userRepository.findByGoogleId(googleId).orElse(null);
         boolean isNewUser = false;
@@ -138,10 +169,13 @@ public class UserService {
                 throw new CustomException(AuthErrorCode.DUPLICATE_EMAIL);
             }
 
+            User newUser = User.create(
+                    googleId, email, name == null || name.isBlank() ? "사용자" : name.strip());
+            // 온보딩이나 설정에서 바꾸기 전까지 구글 프로필 이미지를 사용
+            newUser.updateProfileImageUrl(picture);
+
             try {
-                user = userRepository.save(
-                        User.create(googleId, email, name == null || name.isBlank() ? "사용자" : name.strip())
-                );
+                user = userRepository.save(newUser);
             } catch (DataIntegrityViolationException e) {
                 // 동시 요청으로 그 사이에 동일 이메일 계정이 생성된 경우
                 throw new CustomException(AuthErrorCode.DUPLICATE_EMAIL);

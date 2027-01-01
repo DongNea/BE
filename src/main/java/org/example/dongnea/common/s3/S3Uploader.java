@@ -54,7 +54,8 @@ public class S3Uploader {
     }
 
     public void delete(String fileUrl) {
-        if (fileUrl == null || fileUrl.isBlank()) {
+        // 구글 프로필 이미지처럼 S3에 없는 파일은 삭제 대상이 아님
+        if (fileUrl == null || !fileUrl.contains(".amazonaws.com/")) {
             return;
         }
 

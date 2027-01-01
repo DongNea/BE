@@ -7,6 +7,7 @@ public record GoogleLoginResponse(
         Long userId,
         String name,
         String email,
+        String profileImageUrl,         // 가입 직후에는 구글 프로필 이미지. 없으면 null
         String accessToken,
         String refreshToken,
         boolean isNewUser,
@@ -22,6 +23,7 @@ public record GoogleLoginResponse(
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
+                user.getProfileImageUrl(),
                 tokenResponse.accessToken(),
                 tokenResponse.refreshToken(),
                 isNewUser,
