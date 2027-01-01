@@ -149,7 +149,7 @@ class DailyQuestApiTest {
                 .andExpect(jsonPath("$.result.quests[2].state").value("COMPLETED"))
                 .andExpect(jsonPath("$.result.quests[3].state").value("LOCKED"))
                 .andExpect(jsonPath("$.result.quests[4].state").value("LOCKED"))
-                .andExpect(jsonPath("$.result.todayVisitedStores.length()").value(4));
+                .andExpect(jsonPath("$.result.todayVisitedStores.length()").value(3));
         assertThat(jdbc.queryForObject("select sum(amount) from ticket_transactions "
                 + "where transaction_type = 'QUEST_REWARD'", Integer.class)).isEqualTo(3);
     }
@@ -158,9 +158,11 @@ class DailyQuestApiTest {
     void 퀘스트가_아닌_매장이나_같은_매장_재방문은_보상이_없다() throws Exception {
         assign();
         verifyReceipt("other", 0).andExpect(jsonPath("$.result.completedQuest").doesNotExist());
+        mvc.perform(get(URL)).andExpect(jsonPath("$.result.todayVisitedStores.length()").value(0));
         String place = questPlaceIds().get(0);
         verifyReceipt(place, 1).andExpect(jsonPath("$.result.completedQuest.questId").exists());
         verifyReceipt(place, 2).andExpect(jsonPath("$.result.completedQuest").doesNotExist());
+        mvc.perform(get(URL)).andExpect(jsonPath("$.result.todayVisitedStores.length()").value(1));
     }
 
     @Test
