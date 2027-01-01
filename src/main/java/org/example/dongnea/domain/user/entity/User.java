@@ -98,12 +98,14 @@ public class User extends BaseEntity {
         return language == null ? Language.KO : language;
     }
 
-    // profileImageUrl이 null이면 기본 프로필
+    // profileImageUrl이 null이면 가입할 때 등록한 구글 프로필 이미지 유지
     public void completeOnboarding(String nickname, Language language, String profileImageUrl,
                                    String consentVersion, LocalDateTime consentAt) {
         this.name = nickname;
         this.language = language;
-        this.profileImageUrl = profileImageUrl;
+        if (profileImageUrl != null) {
+            this.profileImageUrl = profileImageUrl;
+        }
         this.consentVersion = consentVersion;
         this.consentAt = consentAt;
         this.onboardingCompleted = true;
@@ -121,5 +123,13 @@ public class User extends BaseEntity {
     // 닉네임 수정
     public void updateName(String name) {
         this.name = name;
+    }
+
+    public void updateProfileImageUrl(String profileImageUrl) {
+        this.profileImageUrl = profileImageUrl;
+    }
+
+    public void updateLanguage(Language language) {
+        this.language = language;
     }
 }

@@ -19,7 +19,7 @@ public record OnboardingRequest(
         @Schema(description = "필수 권한(위치정보, 카메라) 동의 여부")
         Boolean agreed,
 
-        @Schema(description = "JPG 또는 PNG. 생략하면 기본 프로필")
+        @Schema(description = "JPG 또는 PNG. 생략하면 구글 프로필 이미지 유지")
         MultipartFile profileImage
 ) {
 }

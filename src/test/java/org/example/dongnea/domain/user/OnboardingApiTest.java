@@ -1,5 +1,7 @@
 package org.example.dongnea.domain.user;
 
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import org.example.dongnea.common.s3.S3Uploader;
 import org.example.dongnea.domain.user.dto.response.GoogleLoginResponse;
 import org.example.dongnea.domain.user.dto.response.TokenRefreshResponse;
@@ -27,9 +29,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -40,6 +44,7 @@ class OnboardingApiTest {
             new MockMultipartFile("profileImage", "me.png", "image/png", new byte[]{1});
 
     @MockitoBean S3Uploader s3Uploader;
+    @MockitoBean GoogleIdTokenVerifier googleIdTokenVerifier;
     @Autowired WebApplicationContext context;
     @Autowired UserRepository userRepository;
     MockMvc mvc;
@@ -81,6 +86,31 @@ class OnboardingApiTest {
     }
 
     @Test
+    void 구글_프로필_이미지로_가입하고_온보딩에서_바꿀_수_있다() throws Exception {
+        googleLogin("https://google/photo").andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.isNewUser").value(true))
+                .andExpect(jsonPath("$.result.profileImageUrl").value("https://google/photo"));
+        loginAsGoogleUser();
+
+        submit("감자맛쥐", "KO", "true", IMAGE).andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.profileImageUrl").value("https://image"));
+
+        // 다시 로그인해도 직접 바꾼 이미지를 덮어쓰지 않음
+        googleLogin("https://google/changed")
+                .andExpect(jsonPath("$.result.isNewUser").value(false))
+                .andExpect(jsonPath("$.result.profileImageUrl").value("https://image"));
+    }
+
+    @Test
+    void 온보딩에서_이미지를_고르지_않으면_구글_이미지를_유지한다() throws Exception {
+        googleLogin("https://google/photo");
+        loginAsGoogleUser();
+        submit("감자맛쥐", "KO", "true", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.profileImageUrl").value("https://google/photo"));
+        verifyNoInteractions(s3Uploader);
+    }
+
+    @Test
     void 이미지_없이_가입하고_닉네임은_중복될_수_있다() throws Exception {
         userRepository.save(User.create("google-p", "p@example.com", "감자맛쥐"));
         submit("감자맛쥐", "KO", "true", null).andExpect(status().isOk())
@@ -114,6 +144,28 @@ class OnboardingApiTest {
                 .andExpect(jsonPath("$.code").value("MEMBER4092"));
         verify(s3Uploader).delete("https://image");
         assertThat(user().getName()).isEqualTo("감자맛쥐");
+    }
+
+    private ResultActions googleLogin(String picture) throws Exception {
+        GoogleIdToken.Payload payload = new GoogleIdToken.Payload();
+        payload.setSubject("google-new");
+        payload.setEmail("new@example.com");
+        payload.setEmailVerified(true);
+        payload.set("name", "New User");
+        payload.set("picture", picture);
+        GoogleIdToken token = mock(GoogleIdToken.class);
+        given(token.getPayload()).willReturn(payload);
+        given(googleIdTokenVerifier.verify("id-token")).willReturn(token);
+        return mvc.perform(post("/api/auth/login/google").contentType("application/json")
+                .content("{\"idToken\":\"id-token\"}"));
+    }
+
+    private void loginAsGoogleUser() {
+        userId = userRepository.findByGoogleId("google-new").orElseThrow().getId();
+        var user = org.springframework.security.core.userdetails.User
+                .withUsername(String.valueOf(userId)).password("test").roles("USER").build();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()));
     }
 
     private ResultActions submit(String nickname, String language, String agreed, MockMultipartFile image)
