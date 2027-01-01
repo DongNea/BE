@@ -54,7 +54,7 @@ public class SecurityConfig {
 
                         // GET 전용 읽기 허용 API
                         .requestMatchers(HttpMethod.GET, "/api/rooms/shared/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/images/quest-plant.svg", "/images/quest-undiscovered.svg").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/images/quest-plant.svg", "/images/quest-undiscovered.png").permitAll()
 
                         // 기타 모든 요청은 인증 필요
                         .anyRequest().authenticated()

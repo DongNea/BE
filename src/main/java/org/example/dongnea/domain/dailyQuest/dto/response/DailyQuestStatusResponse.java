@@ -56,7 +56,7 @@ public record DailyQuestStatusResponse(
             String address,
             BigDecimal latitude,
             BigDecimal longitude,
-            @Schema(description = "매장 아이콘 URL. 미발견 시 /images/quest-undiscovered.svg")
+            @Schema(description = "매장 아이콘 URL. 미발견 시 /images/quest-undiscovered.png")
             String iconUrl
     ) {
         public static Quest of(DailyQuest quest, boolean limitReached) {

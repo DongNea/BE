@@ -18,7 +18,7 @@ public final class QuestResponses {
 
     static String iconUrl(Store store) {
         String url = store.getIconUrl();
-        return url == null || url.isBlank() ? "/images/quest-undiscovered.svg" : url;
+        return url == null || url.isBlank() ? "/images/quest-undiscovered.png" : url;
     }
 
     public record Daily(
