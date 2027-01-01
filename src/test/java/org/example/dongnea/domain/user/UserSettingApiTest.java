@@ -42,7 +42,7 @@ class UserSettingApiTest {
 
     private static final List<String> TABLES = List.of("broadcasts", "room_items", "room_presets", "rooms",
             "user_items", "ticket_transactions", "gacha_records", "daily_quest", "review", "receipt", "items",
-            "store", "refresh_token", "user");
+            "store", "exploration_settings", "refresh_token", "user");
 
     @MockitoBean S3Uploader s3Uploader;
     @Autowired UserRepository userRepository;
@@ -130,7 +130,7 @@ class UserSettingApiTest {
         assertThat(send(HttpMethod.DELETE, "/api/users/me", null, null).status()).isEqualTo(200);
 
         for (String table : List.of("rooms", "user_items", "ticket_transactions", "gacha_records",
-                "daily_quest", "receipt", "refresh_token", "user")) {
+                "daily_quest", "receipt", "exploration_settings", "refresh_token", "user")) {
             assertThat(count(table, userId)).as(table).isZero();
             assertThat(count(table, otherId)).as(table).isEqualTo(1);
         }
@@ -174,6 +174,8 @@ class UserSettingApiTest {
             jdbc.update("insert into user_items(id,user_id,item_id,receipt_id,gacha_record_id,acquired_at) "
                     + "values (?,?,901,?,?,current_timestamp)", key, id, key, key);
             jdbc.update("insert into broadcasts(id,user_item_id,created_at) values (?,?,current_timestamp)", key, key);
+            jdbc.update("insert into exploration_settings(user_id,marker_shape,marker_color,show_date,show_route,opacity) "
+                    + "values (?,'STAR','#000000',true,true,100)", id);
             jdbc.update("insert into rooms(id,user_id,name,visit_count) values (?,?,'room',0)", key, id);
             jdbc.update("insert into room_items(room_id,user_item_id,positionx,positiony,rotation,scale,z_index,flipped) "
                     + "values (?,?,0,0,0,1,0,false)", key, key);

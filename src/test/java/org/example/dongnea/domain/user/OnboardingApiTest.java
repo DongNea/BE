@@ -3,6 +3,8 @@ package org.example.dongnea.domain.user;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import org.example.dongnea.common.s3.S3Uploader;
+import org.example.dongnea.domain.exploration.enums.MarkerShape;
+import org.example.dongnea.domain.exploration.repository.ExplorationSettingRepository;
 import org.example.dongnea.domain.user.dto.response.GoogleLoginResponse;
 import org.example.dongnea.domain.user.dto.response.TokenRefreshResponse;
 import org.example.dongnea.domain.user.entity.User;
@@ -47,6 +49,7 @@ class OnboardingApiTest {
     @MockitoBean GoogleIdTokenVerifier googleIdTokenVerifier;
     @Autowired WebApplicationContext context;
     @Autowired UserRepository userRepository;
+    @Autowired ExplorationSettingRepository explorationSettingRepository;
     MockMvc mvc;
     Long userId;
 
@@ -64,6 +67,7 @@ class OnboardingApiTest {
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+        explorationSettingRepository.deleteAll();
         userRepository.deleteAll();
     }
 
@@ -99,6 +103,22 @@ class OnboardingApiTest {
         googleLogin("https://google/changed")
                 .andExpect(jsonPath("$.result.isNewUser").value(false))
                 .andExpect(jsonPath("$.result.profileImageUrl").value("https://image"));
+    }
+
+    @Test
+    void 가입하면_탐험_지도_설정을_기본값으로_한_번만_생성한다() throws Exception {
+        googleLogin(null).andExpect(status().isOk());
+        loginAsGoogleUser();
+        assertThat(explorationSettingRepository.findByUserId(userId)).hasValueSatisfying(setting -> {
+            assertThat(setting.getMarkerShape()).isEqualTo(MarkerShape.CIRCLE);
+            assertThat(setting.getMarkerColor()).isEqualTo("#5B463D");
+            assertThat(setting.getOpacity()).isEqualTo(100);
+            assertThat(setting.isShowDate()).isTrue();
+            assertThat(setting.isShowRoute()).isTrue();
+        });
+
+        googleLogin(null).andExpect(status().isOk());
+        assertThat(explorationSettingRepository.count()).isEqualTo(1);
     }
 
     @Test
