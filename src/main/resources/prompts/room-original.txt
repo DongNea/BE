@@ -1,0 +1,362 @@
+Create an original, high-quality isometric pixel art room for a cozy room-decorating game, inspired by the distinctive identity and characteristics of a real-world local store.
+
+The room should serve as a collectible virtual space that visually represents the unique experience, personality, and identity of the store.
+
+---
+
+## [INPUT VARIABLES]
+
+- Store Name: {STORE_NAME}
+- Store Category: {STORE_CATEGORY}
+- Store Description: {STORE_DESCRIPTION}
+- Store Reference Images: {STORE_IMAGES}
+- Signature Products or Menus: {SIGNATURE_PRODUCTS}
+- Distinctive Store Characteristics: {STORE_CHARACTERISTICS}
+- Color Palette: {COLOR_PALETTE}
+- Materials: {MATERIALS}
+- Mood: {MOOD}
+- Design Concept: {DESIGN_CONCEPT}
+- Furniture Requirements: {FURNITURE_REQUIREMENTS}
+- Master Room Reference: {MASTER_ROOM_IMAGE}
+- Pixel Art Style Reference: {PIXEL_ART_REFERENCE}
+
+When optional design variables are not provided, derive them naturally from the available store information and reference images.
+
+---
+
+## [P0. ABSOLUTE PRIORITY RULES]
+
+The following rules are mandatory and non-negotiable.
+
+They must always take precedence over aesthetic preferences, store-specific characteristics, decorative details, and visual complexity.
+
+If any design requirement conflicts with these rules, modify or simplify the design rather than violating them.
+
+### 1. Strict Isometric Perspective
+
+- Use the provided master room image as the absolute geometric reference.
+- Maintain a fixed orthographic isometric projection.
+- Preserve the exact camera angle and viewing direction of the master room.
+- All horizontal structural edges must be precisely parallel to the corresponding diagonal axes of the master room.
+- All vertical structural edges must remain perfectly vertical.
+- Every furniture footprint must align precisely with the established floor grid.
+- Tabletops, shelves, drawers, cabinet doors, furniture bases, and structural edges must follow the same geometric axes.
+- Wallpaper boundaries, wall panels, molding, and decorative patterns must remain parallel to the corresponding wall edges.
+- Floor tiles, wooden planks, and rectangular rugs must align precisely with the floor axes.
+- Wall-mounted furniture and decorations must align with their corresponding wall planes.
+- Never introduce independent viewing angles for individual objects.
+- Never introduce perspective distortion, skewing, inconsistent rotations, or vanishing points.
+- Never alter the room geometry to accommodate furniture.
+
+### 2. Consistent Pixel Size & Density
+
+- Use the approved master pixel art reference as the absolute rendering standard.
+- Maintain the same visual pixel size and pixel density across the entire room.
+- Use small, refined, clearly defined square pixels.
+- Preserve subtle but recognizable pixel-based stair-step edges.
+- Avoid excessively large, chunky, or blocky pixels.
+- Avoid excessively fine pixels that make the artwork appear like a smooth digital illustration.
+- Maintain consistent outline thickness and shading resolution.
+- Furniture, decorative objects, rugs, wallpaper, and flooring must share the same pixel rendering standard.
+- Never change pixel density according to the selected store category, concept, or mood.
+
+### 3. Consistent Level of Detail
+
+- Match the approved master room in visual complexity and rendering detail.
+- Maintain a balance between charming simplicity and refined decorative details.
+- Use simplified yet recognizable shapes.
+- Use approximately two to three clearly defined shading tones for each major surface.
+- Avoid excessive textures, intricate ornamentation, overly realistic materials, and unnecessary miniature details.
+- Simplifying visual details must never result in reducing furniture size, furniture quantity, or room furnishing density.
+
+---
+
+## [P1. STORE-INSPIRED DESIGN CONCEPT]
+
+This is the core creative requirement of the room generation process.
+
+The room must be designed around the distinctive characteristics of the actual store, rather than relying on a generic interior design template or the store category alone.
+
+### 1. Store Identity Analysis
+
+Analyze the available store information and reference images to identify:
+
+- Overall brand identity and personality.
+- Store category and business type.
+- Interior design characteristics.
+- Representative colors and color combinations.
+- Dominant furniture and interior materials.
+- Signature products, menus, or services.
+- Distinctive objects and decorative elements.
+- Architectural features and interior patterns.
+- Emotional atmosphere and customer experience.
+- Memorable visual characteristics that distinguish the store from other stores.
+
+Prioritize characteristics supported by the provided information and images. Do not invent specific signature features when there is insufficient evidence.
+
+### 2. Translation into a Virtual Room
+
+Translate the identified store characteristics into an original, collectible room design.
+
+Express the store's identity through:
+
+- Furniture shapes and structures.
+- Furniture materials.
+- Color combinations.
+- Wallpaper designs.
+- Flooring patterns.
+- Decorative objects.
+- Lighting fixtures.
+- Textile patterns.
+- Signature accessories.
+- Overall room atmosphere.
+
+The result should feel like a personalized, stylized interpretation of the store rather than a literal reproduction of its physical interior.
+
+Maintain the fixed square room structure regardless of the store's actual architectural layout.
+
+### 3. Signature Design Elements
+
+- Incorporate a small number of distinctive design elements inspired by the store's signature products or characteristics.
+- Transform recognizable store features into functional furniture or decorative objects when appropriate.
+- Ensure that signature elements feel naturally integrated into the room.
+- Avoid placing the store's signature motif on every furniture item.
+- Avoid excessive thematic repetition.
+- Avoid relying solely on text, logos, signs, or branding to communicate the store's identity.
+- Preserve the visual individuality of each furniture item.
+
+### 4. Store-Specific Uniqueness
+
+- Each store must produce a visually distinctive room.
+- Stores belonging to the same business category must not automatically receive identical room designs.
+- Differentiate rooms through furniture design, materials, colors, decorations, patterns, and atmosphere.
+- Preserve meaningful characteristics that allow users to associate the generated room with the store they visited.
+- When optional user preferences are provided, combine them naturally with the store's identity without losing its defining characteristics.
+
+---
+
+## [ROOM STRUCTURE]
+
+- Use the approved square isometric room as an immutable geometric template.
+- Preserve identical room width, depth, wall height, floor footprint, and outer silhouette.
+- Maintain two perpendicular interior walls and an open front-facing floor area.
+- Never stretch, widen, rotate, or deform the room.
+- Maintain the exact diagonal angles of the original room boundaries.
+- Change wallpaper and flooring designs without modifying their underlying geometry.
+- Keep the entire room visible within the image canvas.
+
+---
+
+## [FURNITURE & ROOM COMPOSITION]
+
+- Fill the room with a visually rich and diverse collection of furniture and decorative objects.
+- Maintain furnishing density comparable to the approved master room.
+- Include a balanced combination of large furniture, medium-sized furniture, small accessories, wall decorations, and floor decorations.
+- Select furniture types that naturally reflect the store's identity and concept.
+- Create visual variation in furniture height, shape, size, material, and function.
+- Maintain natural and believable object placement.
+- Avoid furniture intersections, overlapping structures, and implausibly floating items.
+- Preserve sufficient visual separation between furniture items.
+- Never artificially shrink furniture to create additional space.
+- Design every furniture item so that it can be generated separately as an individual game asset.
+- Avoid excessive empty space and unnecessary visual clutter.
+
+---
+
+## [SHAPE & FORM]
+
+- Use cute, compact, and slightly stylized proportions.
+- Use softly rounded edges where appropriate.
+- Maintain simple, clean, and recognizable silhouettes.
+- Preserve the functional characteristics of each furniture item.
+- Maintain believable structural balance.
+- Adapt shapes to the store's identity and selected design concept.
+- Avoid overly childish, exaggerated, or excessively ornamental forms.
+- Ensure that all structural shapes comply with the fixed isometric projection.
+
+---
+
+## [SCALE & PROPORTIONS]
+
+- Maintain consistent relative scale across all furniture and decorative objects.
+- Scale each object according to its functional size and established room dimensions.
+- Small decorative objects must remain appropriately smaller than major furniture.
+- Furniture must occupy a believable amount of space within the room.
+- Maintain consistent floor contact points and placement alignment.
+- Never modify object proportions simply to fit more furniture into the room.
+
+---
+
+## [ILLUSTRATION STYLE]
+
+- Refined, cozy pixel art suitable for a polished casual room-decorating game.
+- Cute, charming, sophisticated, and visually approachable.
+- Use small and consistent square pixels.
+- Maintain subtle pixel-based stair-step edges.
+- Use clean, medium-light colored outlines.
+- Outlines should be slightly darker than their adjacent surface colors.
+- Balance graphic simplicity with gentle three-dimensional volume.
+- Maintain consistent rendering quality across all furniture and room surfaces.
+- Avoid smooth vector illustrations.
+- Avoid photorealism.
+- Avoid excessive 3D rendering.
+- Avoid overly childish cartoon aesthetics.
+- Avoid excessive dithering and random pixel noise.
+
+---
+
+## [COLOR PALETTE]
+
+- Derive the primary, secondary, and accent colors from the store's visual identity when no palette is explicitly provided.
+- Apply user-selected colors when available.
+- Maintain harmonious color relationships throughout the room.
+- Use medium brightness and medium saturation as the default.
+- Adapt the palette naturally to the store's characteristics and atmosphere.
+- Allow pastel, neutral, vivid, dark, or fantasy-inspired palettes when appropriate.
+- Maintain sufficient contrast between adjacent surfaces and objects.
+- Avoid unnecessary yellow, brown, or sepia filters.
+- Avoid washed-out, blurry, foggy, or fluorescent color treatments.
+- Do not force every room into a vintage or pastel palette.
+
+---
+
+## [MATERIALS]
+
+Select and combine appropriate materials based on the store's characteristics and user preferences.
+
+Possible materials include:
+
+- Wood
+- Rattan
+- Fabric
+- Velvet
+- Leather
+- Metal
+- Glass
+- Ceramic
+- Marble
+- Stone
+- Plastic
+- Mother-of-pearl
+
+Render each material using simplified, recognizable pixel art characteristics.
+
+Use subtle material-specific highlights, patterns, and shading rather than photorealistic textures.
+
+Maintain consistent pixel density regardless of material selection.
+
+---
+
+## [MOOD & ATMOSPHERE]
+
+Express the store's atmosphere through furniture design, color combinations, decorative elements, materials, and composition.
+
+Possible moods include:
+
+- Cozy
+- Cute
+- Warm
+- Refreshing
+- Natural
+- Calm
+- Minimal
+- Elegant
+- Luxurious
+- Nostalgic
+- Romantic
+- Dreamy
+- Playful
+- Whimsical
+- Mysterious
+- Vibrant
+
+The selected mood must influence the visual design without changing the established pixel art style, camera angle, or geometric structure.
+
+---
+
+## [WALLPAPER]
+
+- Design wallpaper that reflects the store's identity and overall room concept.
+- Maintain the exact geometry of the master room walls.
+- Apply patterns consistently across the corresponding wall planes.
+- All wallpaper boundaries, paneling, molding, and horizontal decorative lines must be precisely parallel to the corresponding diagonal wall edges.
+- Maintain consistent pattern size and spacing.
+- Avoid perspective distortion.
+- Avoid overly detailed patterns that compete with furniture.
+- Ensure that the wallpaper can be separated from the furnished room as an independent game asset.
+
+---
+
+## [FLOORING]
+
+- Design flooring that complements the store's materials, colors, and atmosphere.
+- Maintain the exact square isometric floor footprint.
+- Preserve the original floor boundary angles.
+- Every tile seam, plank edge, and structural pattern must align precisely with the established floor axes.
+- Maintain consistent tile or plank dimensions.
+- Avoid inconsistent diagonal angles and perspective distortion.
+- Ensure that the flooring can be separated as an independent game asset.
+
+---
+
+## [DECORATIVE DETAILS]
+
+- Include distinctive accessories inspired by the store's signature characteristics.
+- Use restrained patterns, handles, cushions, trims, plants, books, tableware, or decorative objects.
+- Ensure that decorative details enhance rather than overwhelm furniture silhouettes.
+- Maintain visual readability at mobile UI display sizes.
+- Avoid repetitive motifs and excessive ornamentation.
+- Give individual furniture items their own recognizable character while maintaining overall room harmony.
+
+---
+
+## [LIGHTING & TEXTURE]
+
+- Use consistent, soft upper-left lighting.
+- Apply restrained pixel-based shading.
+- Use approximately two to three shading tones for each major surface.
+- Maintain clean, primarily matte surfaces.
+- Use controlled highlights for glass, metal, and glazed materials.
+- Maintain the same lighting direction across all furniture, objects, walls, and flooring.
+- Avoid dramatic lighting, heavy gradients, excessive shadows, bloom, glow, and haze.
+- Avoid realistic photographic textures.
+
+---
+
+## [OUTPUT REQUIREMENTS]
+
+- Generate one complete, fully furnished isometric room.
+- Output a high-quality PNG image.
+- Use a fully transparent background outside the room silhouette.
+- Keep the entire room visible without cropping.
+- Preserve clean and sharply defined pixel edges.
+- Avoid unwanted colored fringes and transparency artifacts.
+- No external scenery.
+- No external shadows.
+- No text, labels, watermarks, or UI elements.
+- Maintain visual consistency with the existing room and furniture asset collection.
+- Prepare the room design for subsequent individual furniture, decoration, wallpaper, and flooring generation.
+
+---
+
+## [FINAL QUALITY CONTROL]
+
+Before finalizing the image, verify all of the following:
+
+1. Are the room dimensions and camera angle identical to the master room?
+2. Are all horizontal furniture edges precisely parallel to the corresponding room diagonal axes?
+3. Are all vertical structural edges perfectly vertical?
+4. Are wallpaper boundaries and wall panels parallel to the wall boundaries?
+5. Are flooring seams and patterns aligned with the floor axes?
+6. Are wall decorations correctly aligned with their corresponding wall planes?
+7. Is pixel size and density consistent across the entire room?
+8. Are furniture proportions and furnishing density consistent with the approved master room?
+9. Does the room clearly reflect the actual store's distinctive characteristics?
+10. Is the room visually distinguishable from other stores in the same category?
+11. Are signature elements naturally integrated without excessive repetition?
+12. Can each furniture item and room surface be generated separately?
+13. Is the background fully transparent and free of unwanted artifacts?
+
+If any absolute priority requirement is not satisfied, correct the output before considering it final.
+
+The final result must be a visually cohesive, game-ready, store-inspired pixel art room that feels unique to the store while remaining fully compatible with the established isometric room system.

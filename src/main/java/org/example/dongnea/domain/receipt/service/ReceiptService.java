@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.dongnea.common.exception.CustomException;
 import org.example.dongnea.common.s3.S3Uploader;
+import org.example.dongnea.domain.item.signature.SignatureService;
 import org.example.dongnea.domain.store.client.BusinessStatusClient;
 import org.example.dongnea.domain.store.client.KakaoPlace;
 import org.example.dongnea.domain.store.client.KakaoPlaceClient;
@@ -35,6 +36,8 @@ public class ReceiptService {
     private final ReceiptRegisterService receiptRegisterService;
     private final S3Uploader s3Uploader;
     private final Clock clock;
+    private final SignatureService signatures;
+    private final Object[] generationLocks = java.util.stream.Stream.generate(Object::new).limit(256).toArray();
 
     public ReceiptVerifyResponse verify(Long userId, MultipartFile image) {
         // 1. 영수증 정보 추출
@@ -57,7 +60,19 @@ public class ReceiptService {
         // 4. 매장(처음 보는 곳이면)과 영수증 저장
         String imageUrl = s3Uploader.upload(image, IMAGE_DIR);
         try {
-            return register(userId, info, place, imageUrl);
+            // Serialize first generation per place in this instance, without holding a DB lock.
+            synchronized (generationLocks[Math.floorMod(place.id().hashCode(), generationLocks.length)]) {
+                receiptRegisterService.validateNotDuplicate(info);
+                var draft = signatures.prepare(userId, place, purchasedDate);
+                boolean used = false;
+                try {
+                    var result = register(userId, info, place, imageUrl, draft);
+                    used = draft != null && draft.url().equals(result.signatureReward().imageUrl());
+                    return result;
+                } finally {
+                    if (draft != null && !used) s3Uploader.delete(draft.url());
+                }
+            }
         } catch (RuntimeException e) {
             s3Uploader.delete(imageUrl);
             throw e;
@@ -76,13 +91,14 @@ public class ReceiptService {
         return place;
     }
 
-    private ReceiptVerifyResponse register(Long userId, ReceiptInfo info, KakaoPlace place, String imageUrl) {
+    private ReceiptVerifyResponse register(Long userId, ReceiptInfo info, KakaoPlace place, String imageUrl,
+                                           SignatureService.Draft draft) {
         try {
-            return receiptRegisterService.register(userId, info, place, imageUrl);
+            return receiptRegisterService.register(userId, info, place, imageUrl, draft);
         } catch (DataIntegrityViolationException e) {
             // 동시 요청이 같은 매장이나 영수증을 먼저 저장한 경우.
             // 다시 실행하면 저장된 매장을 쓰거나 중복 영수증 에러가 남
-            return receiptRegisterService.register(userId, info, place, imageUrl);
+            return receiptRegisterService.register(userId, info, place, imageUrl, draft);
         }
     }
 

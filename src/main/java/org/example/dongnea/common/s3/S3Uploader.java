@@ -21,6 +21,22 @@ public class S3Uploader {
     private final S3Client s3Client;
     private final AppProperties props;
 
+    public String uploadCustomImage(byte[] png) {
+        return uploadPng(png, "items/custom/");
+    }
+
+    public String uploadSignatureImage(byte[] png) {
+        return uploadPng(png, "items/signature/");
+    }
+
+    private String uploadPng(byte[] png, String prefix) {
+        String key = prefix + UUID.randomUUID() + ".png";
+        s3Client.putObject(PutObjectRequest.builder().bucket(props.getS3().getBucket())
+                .key(key).contentType("image/png").build(), RequestBody.fromBytes(png));
+        return "https://" + props.getS3().getBucket() + ".s3." + props.getS3().getRegion()
+                + ".amazonaws.com/" + key;
+    }
+
     public String upload(MultipartFile file, String dirName) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("업로드할 파일이 비어있습니다.");

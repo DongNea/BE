@@ -36,9 +36,10 @@ class GachaApiTest {
                 values (1,'a','a','Alice',20,false),(2,'b','b','Bob',5,false)
                 """);
         jdbc.update("""
-                insert into items(id,name,item_type,status,creator_id) values
-                (1,'Desk','CUSTOM','ACTIVE',2),(2,'Mine','CUSTOM','ACTIVE',1),
-                (3,'Bed','SIGNATURE','ACTIVE',null),(4,'Lamp','CUSTOM','PENDING',2)
+                insert into items(id,name,item_type,status,creator_id,gacha_shared) values
+                (1,'Desk','CUSTOM','ACTIVE',2,true),(2,'Mine','CUSTOM','ACTIVE',1,true),
+                (3,'Bed','SIGNATURE','ACTIVE',null,false),(4,'Lamp','CUSTOM','PENDING',2,true),
+                (5,'Private','CUSTOM','ACTIVE',2,false)
                 """);
     }
 

@@ -37,6 +37,9 @@ out/
 .vscode/
 
 src/main/resources/static/*
+!src/main/resources/static/images/
+src/main/resources/static/images/*
+!src/main/resources/static/images/quest-plant.svg
 
 ### 비밀 값 ###
 .env

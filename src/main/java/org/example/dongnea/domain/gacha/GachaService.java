@@ -34,7 +34,7 @@ class GachaService {
     private List<Item> pool(long uid) {
         return em.createQuery("""
                 select i from Item i where i.status = :active and i.itemType = :custom
-                and i.creator.id <> :uid order by i.id
+                and i.gachaShared = true and i.creator.id <> :uid order by i.id
                 """, Item.class).setParameter("active", Item.Status.ACTIVE)
                 .setParameter("custom", Item.Type.CUSTOM).setParameter("uid", uid).getResultList();
     }

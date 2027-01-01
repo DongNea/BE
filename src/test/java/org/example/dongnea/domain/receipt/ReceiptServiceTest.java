@@ -56,6 +56,8 @@ class ReceiptServiceTest {
     @MockitoBean KakaoPlaceClient kakaoPlaceClient;
     @MockitoBean BusinessStatusClient businessStatusClient;
     @MockitoBean S3Uploader s3Uploader;
+    @MockitoBean org.example.dongnea.domain.item.custom.CustomImageClient images;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @Autowired ReceiptService receiptService;
     @Autowired ReceiptRepository receiptRepository;
@@ -75,10 +77,14 @@ class ReceiptServiceTest {
         givenPlace(StoreCategory.CAFE);
         given(businessStatusClient.getStatus(any())).willReturn(BusinessStatus.ACTIVE);
         given(s3Uploader.upload(any(), any())).willReturn("https://image");
+        given(images.generateSignature(any(), any(), any())).willReturn(new byte[]{1});
+        given(s3Uploader.uploadSignatureImage(any())).willReturn("https://signature.png");
     }
 
     @AfterEach
     void tearDown() {
+        jdbc.update("delete from user_items");
+        jdbc.update("delete from items");
         receiptRepository.deleteAll();
         storeRepository.deleteAll();
         userRepository.deleteAll();
@@ -89,7 +95,7 @@ class ReceiptServiceTest {
         ReceiptVerifyResponse response = receiptService.verify(userId, image);
 
         assertThat(response.store().isNewStore()).isTrue();
-        assertThat(response.store().iconUrl()).isNull();
+        assertThat(response.store().iconUrl()).isEqualTo("https://signature.png");
         assertThat(storeRepository.findByExternalPlaceId("place-1")).isPresent();
         assertThat(receiptRepository.findById(response.receiptId())).isPresent();
     }
