@@ -5,6 +5,7 @@ import org.example.dongnea.domain.store.entity.Store;
 import org.example.dongnea.domain.store.enums.StoreCategory;
 import org.example.dongnea.domain.dailyQuest.entity.DailyQuest;
 import org.example.dongnea.domain.receipt.entity.Receipt;
+import org.example.dongnea.domain.item.signature.SignatureService.Reward;
 
 import java.time.LocalDateTime;
 
@@ -14,6 +15,7 @@ public record ReceiptVerifyResponse(
         @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
         LocalDateTime purchasedAt,
         StoreInfo store,
+        Reward signatureReward,
         CompletedQuest completedQuest   // 이 영수증으로 완료한 일일 퀘스트가 없으면 null
 ) {
     public record CompletedQuest(
@@ -39,14 +41,14 @@ public record ReceiptVerifyResponse(
     }
 
     public static ReceiptVerifyResponse of(Receipt receipt, Store store, boolean isNewStore,
-                                           DailyQuest completedQuest) {
+                                           DailyQuest completedQuest, Reward reward) {
         return new ReceiptVerifyResponse(
                 receipt.getId(),
                 receipt.getAmount(),
                 receipt.getPurchasedAt(),
                 new StoreInfo(store.getId(), store.getName(), store.getCategory(),
                         store.getAddress(), store.getIconUrl(), isNewStore),
-                completedQuest == null ? null : CompletedQuest.from(completedQuest)
+                reward, completedQuest == null ? null : CompletedQuest.from(completedQuest)
         );
     }
 }

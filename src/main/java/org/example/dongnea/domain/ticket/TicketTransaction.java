@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "ticket_transactions")
 public class TicketTransaction {
-    public enum Type { QUEST_REWARD, GACHA_SPEND, CUSTOM_ITEM_SPEND }
+    public enum Type { QUEST_REWARD, GACHA_SPEND, CUSTOM_ITEM_SPEND, CUSTOM_ITEM_REFUND }
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -22,6 +22,7 @@ public class TicketTransaction {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "daily_quest_id", unique = true)
     private DailyQuest quest;
+    private Long generationRequestId;
     @Enumerated(EnumType.STRING)
     private Type transactionType;
     private int amount;
@@ -29,6 +30,15 @@ public class TicketTransaction {
     private LocalDateTime createdAt;
 
     protected TicketTransaction() {}
+
+    public TicketTransaction(User owner, Long generationRequestId, int delta, LocalDateTime now) {
+        this.user = owner;
+        this.generationRequestId = generationRequestId;
+        transactionType = delta < 0 ? Type.CUSTOM_ITEM_SPEND : Type.CUSTOM_ITEM_REFUND;
+        amount = delta;
+        balanceAfter = owner.getTicketBalance();
+        createdAt = now;
+    }
 
     public TicketTransaction(GachaRecord draw) {
         this.draw = draw;

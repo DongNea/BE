@@ -38,7 +38,7 @@ public class DailyQuestController {
 
     @Operation(
             summary = "일일 퀘스트 배정",
-            description = "현재 위치 반경 2km 안의 음식점, 카페, 문화시설, 관광명소, 대형마트 중 최대 5곳을 무작위로 골라 퀘스트를 만듭니다. "
+            description = "현재 위치 반경 1.5km에서 5곳을 선정하고 부족하면 2, 3, 5, 10, 20km 순으로 확대합니다. 가까운 반경의 후보를 우선하며 회차당 최대 3개를 완료할 수 있습니다. "
                     + "아직 받을 시간이 아니면 새로 만들지 않고 현재 상태를 반환합니다. 위치는 저장하지 않습니다.")
     @PostMapping
     public ResponseEntity<ApiResponse<DailyQuestStatusResponse>> assign(

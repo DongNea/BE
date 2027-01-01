@@ -35,6 +35,25 @@ public class UserItem {
     @Column(nullable = false)
     private LocalDateTime acquiredAt;
 
+    public static UserItem fromCustom(Item item, LocalDateTime now) {
+        UserItem copy = new UserItem();
+        copy.user = item.getCreator();
+        copy.item = item;
+        copy.acquisitionType = AcquisitionType.CUSTOM_GENERATION;
+        copy.acquiredAt = now;
+        return copy;
+    }
+
+    public static UserItem fromReceipt(Receipt receipt, Item item, LocalDateTime now) {
+        UserItem copy = new UserItem();
+        copy.user = receipt.getUser();
+        copy.item = item;
+        copy.receipt = receipt;
+        copy.acquisitionType = AcquisitionType.RECEIPT;
+        copy.acquiredAt = now;
+        return copy;
+    }
+
     public static UserItem fromDraw(org.example.dongnea.domain.gacha.GachaRecord draw) {
         UserItem copy = new UserItem();
         copy.user = draw.getUser();

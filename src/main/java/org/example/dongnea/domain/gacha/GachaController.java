@@ -18,7 +18,7 @@ public class GachaController {
     private final GachaService service;
 
     @GetMapping
-    @Operation(summary = "가챠 목록 조회", description = "티켓 잔액, 소모량, 다른 사용자의 활성 마이 아이템 목록과 균등 확률을 반환합니다.")
+    @Operation(summary = "가챠 목록 조회", description = "티켓 잔액, 소모량, 다른 사용자가 가챠 공유를 허용한 활성 마이 아이템과 균등 확률을 반환합니다.")
     public ApiResponse<Catalog> list(@LoginUser Long uid) {
         return ApiResponse.onSuccess(service.list(uid));
     }

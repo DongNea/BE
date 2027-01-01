@@ -31,11 +31,26 @@ class NearbyStorePickerTest {
     private final NearbyStorePicker picker = new NearbyStorePicker(client);
 
     @Test
-    void 반경_2km_밖의_매장은_제외한다() {
-        // 위도 0.01도는 약 1.1km, 0.02도는 약 2.2km
+    void 최대_검색_반경_밖은_제외하고_중복_매장은_한번만_선정한다() {
         given(client.findNearby(any(), anyDouble(), anyDouble(), anyInt()))
-                .willReturn(List.of(place("near", "37.59"), place("far", "37.60")));
+                .willReturn(List.of(place("near", "37.59"), place("far", "37.80")));
         assertThat(picker.pick(37.58, 127.0, 5)).extracting(KakaoPlace::id).containsExactly("near");
+    }
+
+    @Test
+    void 가까운_매장을_유지하며_다섯곳을_채우면_검색을_멈춘다() {
+        Set<Integer> radii = new HashSet<>();
+        given(client.findNearby(any(), anyDouble(), anyDouble(), anyInt())).willAnswer(call -> {
+            int radius = call.getArgument(3);
+            radii.add(radius);
+            if (radius <= 1500) return List.of(place("a","37.59"), place("b","37.59"), place("c","37.59"),
+                    place("outside","37.61"));
+            if (radius == 2000) return List.of(place("a","37.59"), place("d","37.596"));
+            return List.of(place("e","37.60"), place("f","37.60"));
+        });
+        assertThat(picker.pick(37.58, 127.0, 5)).extracting(KakaoPlace::id)
+                .hasSize(5).doesNotHaveDuplicates().contains("a","b","c","d").doesNotContain("outside");
+        assertThat(radii).containsExactlyInAnyOrder(500, 1500, 2000, 3000);
     }
 
     @Test

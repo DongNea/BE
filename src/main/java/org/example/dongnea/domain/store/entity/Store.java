@@ -61,6 +61,10 @@ public class Store extends BaseEntity {
     @Column(name = "icon_url", length = 2048)
     private String iconUrl;
 
+    public void initializeIcon(String url) {
+        if (iconUrl == null || iconUrl.isBlank()) iconUrl = url;
+    }
+
     // 광고 여부
     @Column(name = "is_sponsored", nullable = false)
     private boolean sponsored;
