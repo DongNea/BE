@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 // 카카오 로컬 API로 매장을 검색
 @Slf4j
@@ -20,6 +21,10 @@ import java.util.Optional;
 public class KakaoPlaceClient {
 
     private static final int SEARCH_RADIUS_METERS = 500;
+    // 카카오가 허용하는 최대 반경
+    private static final int MAX_RADIUS_METERS = 20_000;
+    // 지하철역, 학교, 어린이집, 공공기관, 주차장
+    private static final Set<String> NON_STORE_CODES = Set.of("SW8", "SC4", "PS3", "PO3", "PK6");
 
     private final RestClient restClient;
 
@@ -74,6 +79,24 @@ public class KakaoPlaceClient {
                     .stream().map(KakaoPlaceClient::toPlace).toList();
         } catch (RestClientException e) {
             log.error("카카오 주변 매장 검색 실패", e);
+            throw new CustomException(StoreErrorCode.STORE_CHECK_FAILED);
+        }
+    }
+
+    // 현재 위치 주변에서 검색어에 맞는 매장을 가까운 순으로 최대 15곳 검색
+    public List<KakaoPlace> searchStores(String keyword, double latitude, double longitude) {
+        try {
+            return documents(restClient.get()
+                    .uri("/v2/local/search/keyword.json?query={query}&x={x}&y={y}&radius={radius}&sort=distance",
+                            keyword, longitude, latitude, MAX_RADIUS_METERS)
+                    .retrieve()
+                    .body(SearchResponse.class))
+                    .stream()
+                    .filter(place -> place.categoryGroupCode() == null
+                            || !NON_STORE_CODES.contains(place.categoryGroupCode()))
+                    .map(KakaoPlaceClient::toPlace).toList();
+        } catch (RestClientException e) {
+            log.error("카카오 검색어 매장 검색 실패", e);
             throw new CustomException(StoreErrorCode.STORE_CHECK_FAILED);
         }
     }

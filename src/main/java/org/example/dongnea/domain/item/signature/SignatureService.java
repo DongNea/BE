@@ -39,6 +39,9 @@ public class SignatureService {
             new Design("벽장식", Item.Category.WALL_DECOR, "a framed wall ornament with no lettering"),
             new Design("소파", Item.Category.FURNITURE, "a cozy two-seat sofa"));
     private static final List<Integer> UNLOCK_AT = List.of(1, 3, 6, 9, 12);
+    // 아직 만들어지지 않은 아이템에 보여줄 선물 상자
+    private static final String UNDISCOVERED_IMAGE_URL = "https://dongnea.s3.ap-northeast-2.amazonaws.com"
+            + "/items/default/%EC%84%A0%EB%AC%BC+%EC%83%81%EC%9E%90.png";
 
     public enum State { UNDISCOVERED, UNOWNED, OWNED }
     public record Slot(int slotNumber, int unlockAtVisit, State state,
@@ -63,7 +66,7 @@ public class SignatureService {
             Item item = items.get(n);
             int unlock = UNLOCK_AT.get(n - 1);
             if (item == null) {
-                slots.add(new Slot(n, unlock, State.UNDISCOVERED, null, null, "/images/quest-undiscovered.png", 0));
+                slots.add(new Slot(n, unlock, State.UNDISCOVERED, null, null, UNDISCOVERED_IMAGE_URL, 0));
             } else {
                 long count = counts.getOrDefault(item.getId(), 0L);
                 slots.add(new Slot(n, unlock, count > 0 ? State.OWNED : State.UNOWNED,

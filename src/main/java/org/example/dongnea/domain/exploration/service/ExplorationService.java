@@ -30,12 +30,11 @@ public class ExplorationService {
     private final ReceiptRepository receiptRepository;
     private final UserRepository userRepository;
     private final ExplorationSettingService settingService;
-    private final CityService cityService;
     private final Clock clock;
 
     // from, to를 생략하면 한 달 전부터 오늘까지. 예) 오늘이 12.23이면 11.23 ~ 12.23
-    public ExplorationMapResponse getMap(Long userId, LocalDate from, LocalDate to, Long cityId) {
-        Predicate<String> inCity = cityService.addressFilter(cityId);
+    public ExplorationMapResponse getMap(Long userId, LocalDate from, LocalDate to, List<String> cities) {
+        Predicate<String> inCity = CityService.addressFilter(cities);
         Period period = period(from, to);
         List<VisitedStore> stores = findReceipts(userId, period).stream()
                 .filter(receipt -> inCity.test(receipt.getStore().getAddress()))
@@ -49,9 +48,9 @@ public class ExplorationService {
                 settingService.get(userId));
     }
 
-    // 영상에서 프로필 이미지가 움직일 순서. cityId가 없으면 전체 지역
-    public ExplorationRouteResponse getRoute(Long userId, LocalDate from, LocalDate to, Long cityId) {
-        Predicate<String> inCity = cityService.addressFilter(cityId);
+    // 영상에서 프로필 이미지가 움직일 순서. 고른 지역 전체를 합쳐 시간 순으로 정렬하고, cities가 없으면 전체 지역
+    public ExplorationRouteResponse getRoute(Long userId, LocalDate from, LocalDate to, List<String> cities) {
+        Predicate<String> inCity = CityService.addressFilter(cities);
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(AuthErrorCode.USER_NOT_FOUND));
         Period period = period(from, to);

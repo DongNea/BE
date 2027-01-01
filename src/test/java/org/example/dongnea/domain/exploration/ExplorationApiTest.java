@@ -1,8 +1,6 @@
 package org.example.dongnea.domain.exploration;
 
 import jakarta.persistence.EntityManager;
-import org.example.dongnea.domain.exploration.repository.CityRepository;
-import org.example.dongnea.domain.exploration.service.CitySeeder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,8 +40,6 @@ class ExplorationApiTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired Clock clock;
     @Autowired EntityManager em;
-    @Autowired CityRepository cityRepository;
-    @Autowired CitySeeder citySeeder;
     MockMvc mvc;
 
     @BeforeEach
@@ -94,8 +90,8 @@ class ExplorationApiTest {
                 .andExpect(jsonPath("$.result.lines[2].fromStoreId").value(702))
                 .andExpect(jsonPath("$.result.lines[2].toStoreId").value(701));
 
-        map(DECEMBER + "&cityId=" + cityId("서울")).andExpect(jsonPath("$.result.stores.length()").value(4));
-        map(DECEMBER + "&cityId=" + cityId("부산")).andExpect(jsonPath("$.result.stores.length()").value(0));
+        map(DECEMBER + "&cities=서울").andExpect(jsonPath("$.result.stores.length()").value(4));
+        map(DECEMBER + "&cities=부산").andExpect(jsonPath("$.result.stores.length()").value(0));
     }
 
     @Test
@@ -122,40 +118,85 @@ class ExplorationApiTest {
         map("?from=december").andExpect(status().isBadRequest());
     }
 
-    @Test
-    void 지역_목록은_중복_없이_전체_시군을_조회한다() throws Exception {
-        // 특별시/광역시/세종 8 + 시 75 + 제주 2 + 도의 군 76
-        mvc.perform(get("/api/explorations/cities")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.result.length()").value(161))
-                .andExpect(jsonPath("$.result[0].name").value("서울"))
-                .andExpect(jsonPath("$.result[0].cityId").isNumber());
-        assertThat(jdbc.queryForObject("select count(distinct name) from city", Integer.class)).isEqualTo(161);
-        citySeeder.run(null);
-        assertThat(jdbc.queryForObject("select count(*) from city", Integer.class)).isEqualTo(161);
-    }
-
     @ParameterizedTest
     @CsvSource({
-            "서울 성북구 종암로 17, 서울", "경기 수원시 팔달구 정조로 1, 경기 수원시", "경기도 양평군 양평읍 1, 경기 양평군",
-            "경기 광주시 경안로 1, 경기 광주시", "전남광주통합특별시 동구 금남로 1, 전남광주", "광주 동구 금남로 1, 전남광주",
-            "전남광주통합특별시 여수시 중앙로 1, 전남광주 여수시", "전남 여수시 중앙로 1, 전남광주 여수시",
-            "강원특별자치도 고성군 간성읍 1, 강원 고성군", "강원 고성군 간성읍 1, 강원 고성군", "경남 고성군 고성읍 1, 경남 고성군",
-            "전북특별자치도 전주시 완산구 1, 전북 전주시", "충청북도 청주시 상당구 1, 충북 청주시",
-            "세종특별자치시 한누리대로 1, 세종", "울산 울주군 언양읍 1, 울산", "제주특별자치도 제주시 연동 1, 제주 제주시"})
-    void 주소로_시군을_찾는다(String address, String prefix) throws Exception {
+            "서울 성북구 종암로 17, 서울, 서울",
+            "경기 수원시 팔달구 정조로 1, 경기 수원시, 수원시",
+            "경기도 양평군 양평읍 1, 경기 양평군, 양평군",
+            "경기 광주시 경안로 1, 경기 광주시, 광주시(경기)",
+            "전남광주통합특별시 동구 금남로 1, 전남광주, 광주",
+            "광주 동구 금남로 1, 전남광주, 광주",
+            "전남광주통합특별시 여수시 중앙로 1, 전남광주 여수시, 여수시",
+            "전남 여수시 중앙로 1, 전남광주 여수시, 여수시",
+            "강원특별자치도 고성군 간성읍 1, 강원 고성군, 고성군(강원)",
+            "강원 고성군 간성읍 1, 강원 고성군, 고성군(강원)",
+            "경남 고성군 고성읍 1, 경남 고성군, 고성군(경남)",
+            "전북특별자치도 전주시 완산구 1, 전북 전주시, 전주시",
+            "충청북도 청주시 상당구 1, 충북 청주시, 청주시",
+            "세종특별자치시 한누리대로 1, 세종, 세종",
+            "울산 울주군 언양읍 1, 울산, 울산",
+            "제주특별자치도 제주시 연동 1, 제주 제주시, 제주시"})
+    void 주소로_시군을_찾는다(String address, String prefix, String name) throws Exception {
         store(707, address, 127.040);
         receipt(701, 707, "2026-12-01T10:00:00");
-        route(DECEMBER + "&cityId=" + cityId(prefix)).andExpect(status().isOk())
+        mvc.perform(get("/api/explorations/cities/visited"))
+                .andExpect(jsonPath("$.result[0].city").value(prefix))
+                .andExpect(jsonPath("$.result[0].name").value(name));
+        route(DECEMBER + "&cities=" + prefix).andExpect(status().isOk())
                 .andExpect(jsonPath("$.result.visits.length()").value(1));
         for (String other : List.of("서울", "경기 수원시", "전남광주", "강원 고성군", "울산")) {
             if (!other.equals(prefix)) {
-                route(DECEMBER + "&cityId=" + cityId(other)).andExpect(jsonPath("$.result.visits.length()").value(0));
+                route(DECEMBER + "&cities=" + other).andExpect(jsonPath("$.result.visits.length()").value(0));
             }
         }
     }
 
-    private long cityId(String prefix) {
-        return cityRepository.findByAddressPrefix(prefix).orElseThrow().getId();
+    @Test
+    void 내가_방문한_시군만_조회한다() throws Exception {
+        String url = "/api/explorations/cities/visited";
+        mvc.perform(get(url)).andExpect(status().isOk()).andExpect(jsonPath("$.result.length()").value(0));
+
+        store(705, "경기 수원시 팔달구 정조로 1", 127.020);
+        store(706, "경기 수원시 영통구 광교로 1", 127.030);
+        store(707, "경기 양평군 양평읍 1", 127.040);
+        store(708, "부산 해운대구 우동 1", 127.050);
+        receipt(701, 701, "2025-01-01T10:00:00");
+        receipt(701, 705, "2026-12-01T10:00:00");
+        receipt(701, 706, "2026-12-02T10:00:00");
+        receipt(701, 707, "2026-12-03T10:00:00");
+        receipt(702, 708, "2026-12-03T10:00:00");
+
+        // 구가 달라도 같은 시로 묶고, 다른 사용자의 기록은 제외
+        mvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.length()").value(3))
+                .andExpect(jsonPath("$.result[0].city").value("경기 수원시"))
+                .andExpect(jsonPath("$.result[0].name").value("수원시"))
+                .andExpect(jsonPath("$.result[0].visitCount").value(2))
+                .andExpect(jsonPath("$.result[1].city").value("경기 양평군"))
+                .andExpect(jsonPath("$.result[2].city").value("서울"))
+                .andExpect(jsonPath("$.result[2].name").value("서울"));
+    }
+
+    @Test
+    void 여러_지역을_고르면_기록을_합쳐_시간_순으로_조회한다() throws Exception {
+        store(705, "경기 수원시 팔달구 정조로 1", 127.020);
+        store(706, "부산 해운대구 우동 1", 127.030);
+        receipt(701, 705, "2026-12-04T10:00:00");
+        receipt(701, 701, "2026-12-03T10:00:00");
+        receipt(701, 706, "2026-12-02T10:00:00");
+        receipt(701, 705, "2026-12-01T10:00:00");
+        receipt(701, 705, "2026-11-30T10:00:00");
+
+        for (String cities : List.of("&cities=경기 수원시&cities=서울", "&cities=서울,경기 수원시")) {
+            route(DECEMBER + cities).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.result.visits.length()").value(3))
+                    .andExpect(jsonPath("$.result.visits[0].storeId").value(705))
+                    .andExpect(jsonPath("$.result.visits[1].storeId").value(701))
+                    .andExpect(jsonPath("$.result.visits[2].storeId").value(705));
+            map(DECEMBER + cities).andExpect(jsonPath("$.result.stores.length()").value(2));
+        }
+        route(DECEMBER + "&cities=부산").andExpect(jsonPath("$.result.visits.length()").value(1));
+        route(DECEMBER).andExpect(jsonPath("$.result.visits.length()").value(4));
     }
 
     @Test
@@ -174,8 +215,8 @@ class ExplorationApiTest {
                 .andExpect(jsonPath("$.result.visits[0].visitedAt").value("2026-12-01 10:00:00"))
                 .andExpect(jsonPath("$.result.visits[1].storeId").value(703))
                 .andExpect(jsonPath("$.result.visits[2].storeId").value(701));
-        route(DECEMBER + "&cityId=" + cityId("서울")).andExpect(jsonPath("$.result.visits.length()").value(3));
-        route(DECEMBER + "&cityId=999999").andExpect(status().isNotFound());
+        route(DECEMBER + "&cities=서울").andExpect(jsonPath("$.result.visits.length()").value(3));
+        route(DECEMBER + "&cities=없는 지역").andExpect(jsonPath("$.result.visits.length()").value(0));
         route("?from=2026-12-31&to=2026-12-01").andExpect(status().isBadRequest());
     }
 

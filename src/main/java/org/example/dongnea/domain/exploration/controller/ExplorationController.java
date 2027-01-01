@@ -8,11 +8,11 @@ import lombok.RequiredArgsConstructor;
 import org.example.dongnea.common.auth.LoginUser;
 import org.example.dongnea.common.response.ApiResponse;
 import org.example.dongnea.domain.exploration.dto.request.ExplorationSettingUpdateRequest;
-import org.example.dongnea.domain.exploration.dto.response.CityResponse;
 import org.example.dongnea.domain.exploration.dto.response.ExplorationMapResponse;
 import org.example.dongnea.domain.exploration.dto.response.ExplorationRouteResponse;
 import org.example.dongnea.domain.exploration.dto.response.ExplorationSettingResponse;
 import org.example.dongnea.domain.exploration.dto.response.ExplorationStoreResponse;
+import org.example.dongnea.domain.exploration.dto.response.VisitedCityResponse;
 import org.example.dongnea.domain.exploration.service.CityService;
 import org.example.dongnea.domain.exploration.service.ExplorationService;
 import org.example.dongnea.domain.exploration.service.ExplorationSettingService;
@@ -52,9 +52,9 @@ public class ExplorationController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @Parameter(description = "종료일(포함). 생략하면 오늘", example = "2026-12-23")
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            @Parameter(description = "지역 선택 목록의 cityId. 생략하면 전체 지역")
-            @RequestParam(required = false) Long cityId) {
-        return ResponseEntity.ok(ApiResponse.onSuccess(explorationService.getMap(userId, from, to, cityId)));
+            @Parameter(description = "방문한 지역 목록의 city. 여러 개 가능하며 생략하면 전체 지역")
+            @RequestParam(required = false) List<String> cities) {
+        return ResponseEntity.ok(ApiResponse.onSuccess(explorationService.getMap(userId, from, to, cities)));
     }
 
     @Operation(
@@ -67,13 +67,13 @@ public class ExplorationController {
         return ResponseEntity.ok(ApiResponse.onSuccess(storeService.get(userId, storeId)));
     }
 
-    @Operation(summary = "지역 선택 목록 조회", description = "고를 수 있는 전체 시/군을 조회합니다.")
-    @GetMapping("/cities")
-    public ResponseEntity<ApiResponse<List<CityResponse>>> getCities() {
-        return ResponseEntity.ok(ApiResponse.onSuccess(cityService.getCities()));
+    @Operation(summary = "내가 방문한 지역 조회", description = "영수증을 인증한 적이 있는 시/군을 많이 방문한 순으로 조회합니다.")
+    @GetMapping("/cities/visited")
+    public ResponseEntity<ApiResponse<List<VisitedCityResponse>>> getVisitedCities(@LoginUser Long userId) {
+        return ResponseEntity.ok(ApiResponse.onSuccess(cityService.getVisitedCities(userId)));
     }
 
-    @Operation(summary = "영상 이동 경로 조회", description = "기간과 지역 안에서 방문한 매장을 시간 순으로 조회합니다.")
+    @Operation(summary = "영상 이동 경로 조회", description = "기간 안에 고른 지역들에서 방문한 기록을 모두 합쳐 시간 순으로 조회합니다.")
     @GetMapping("/route")
     public ResponseEntity<ApiResponse<ExplorationRouteResponse>> getRoute(
             @LoginUser Long userId,
@@ -81,9 +81,9 @@ public class ExplorationController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @Parameter(description = "종료일(포함). 생략하면 오늘", example = "2026-12-23")
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            @Parameter(description = "지역 선택 목록의 cityId. 생략하면 전체 지역")
-            @RequestParam(required = false) Long cityId) {
-        return ResponseEntity.ok(ApiResponse.onSuccess(explorationService.getRoute(userId, from, to, cityId)));
+            @Parameter(description = "방문한 지역 목록의 city. 여러 개 가능하며 생략하면 전체 지역")
+            @RequestParam(required = false) List<String> cities) {
+        return ResponseEntity.ok(ApiResponse.onSuccess(explorationService.getRoute(userId, from, to, cities)));
     }
 
     @Operation(summary = "탐험 지도 설정 조회", description = "수정한 적이 없으면 기본값을 반환합니다.")
