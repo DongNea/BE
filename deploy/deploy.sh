@@ -31,14 +31,72 @@ if [ -z "$OK" ]; then
   exit 1
 fi
 
-# 3) nginx가 새 버전을 바라보게 전환
-echo "set \$app_host app-$NEW;" > "$ACTIVE"
-if ! docker compose exec -T nginx nginx -t; then
-  echo "set \$app_host app-$OLD;" > "$ACTIVE"
+# 3) 실제 마운트된 설정의 영수증 경로만 교체한다. 도메인과 인증서 등은 서버 설정을 유지한다.
+configs=()
+for file in nginx/conf.d/*.conf; do
+  if grep -Eq '^[[:space:]]*include[[:space:]]+/etc/nginx/active/app\.conf;' "$file"; then
+    configs+=("$file")
+  fi
+done
+if (( ${#configs[@]} != 1 )); then
+  echo "API 서버 설정 파일을 하나로 특정할 수 없습니다." >&2
   docker compose stop "app-$NEW"
   exit 1
 fi
+TLS=${configs[0]}
+backup=$(mktemp -d)
+cp -p "$TLS" "$backup/tls"
+cp -p "$ACTIVE" "$backup/active"
+rollback() {
+  cp -p "$backup/tls" "$TLS"
+  cp -p "$backup/active" "$ACTIVE"
+  docker compose stop "app-$NEW"
+}
+trap rollback ERR
+# 기존 경로의 별도 설정은 유지하고, 경로 자체가 없을 때만 템플릿 블록을 추가한다.
+awk '
+  /^[[:space:]]*location[[:space:]]+=[[:space:]]+\/api\/receipts[[:space:]]*\{/ {
+    block=1
+    if (NR != FNR) existing++
+  }
+  block {
+    if (NR == FNR) snippet = snippet $0 ORS
+    if (/^[[:space:]]*proxy_read_timeout[[:space:]]/) {
+      if (NR == FNR) timeout=$0
+      else next
+    }
+    if (NR != FNR) {
+      lines[++n]=$0
+      if (!inserted++) lines[++n]=timeout
+    }
+    if (/^[[:space:]]*}[[:space:]]*$/) {
+      block=0
+      if (NR == FNR) found++
+    }
+    next
+  }
+  NR != FNR {
+    lines[++n]=$0
+    if (/^[[:space:]]*include[[:space:]]+\/etc\/nginx\/active\/app\.conf;/) {
+      anchors++
+      anchor=n
+    }
+  }
+  END {
+    if (found != 1 || !timeout || anchors != 1 || existing > 1 || block) exit 1
+    for (i=1; i<=n; i++) {
+      print lines[i]
+      if (i == anchor && !existing) printf "%s", snippet
+    }
+  }
+' receipt-template.conf "$TLS" > "$backup/updated"
+cat "$backup/updated" > "$TLS"
+echo "set \$app_host app-$NEW;" > "$ACTIVE"
+docker compose exec -T nginx nginx -t
 docker compose exec -T nginx nginx -s reload
+trap - ERR
+rm -f "$backup/active" "$backup/tls" "$backup/updated"
+rmdir "$backup"
 
 # 4) 처리 중이던 요청이 끝나길 기다린 뒤 기존 버전 종료
 sleep 10

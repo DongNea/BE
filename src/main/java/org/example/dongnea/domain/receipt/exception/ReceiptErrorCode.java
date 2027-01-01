@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 @AllArgsConstructor
 public enum ReceiptErrorCode implements BaseCode {
 
+    VERIFY_TIMEOUT(HttpStatus.SERVICE_UNAVAILABLE, "RECEIPT5031", "영수증 처리 대기 시간이 지났습니다. 잠시 후 다시 시도해주세요."),
+
     SIGNATURE_FAILED(HttpStatus.BAD_GATEWAY, "RECEIPT5022", "시그니처 아이템 생성에 실패했습니다. 같은 영수증으로 다시 시도해주세요."),
 
     INVALID_IMAGE(HttpStatus.BAD_REQUEST, "RECEIPT4001", "JPG 또는 PNG 형식의 영수증 이미지를 올려주세요."),

@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -126,11 +127,15 @@ public class SignatureService {
 
     // Caller waits for the image, but no database transaction remains open during Gemini or S3 calls.
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public Draft prepare(Long uid, KakaoPlace place, LocalDate date) {
+    public Draft prepare(Long uid, KakaoPlace place, LocalDate date, Instant deadline) {
         Visits history = visits(uid, place.id(), date);
         if (history.alreadyGranted()) return null;
         int number = slot(Math.toIntExact(history.days() + 1));
         if (catalog(place.id(), false).containsKey(number)) return null;
+        // Gemini 연결 및 응답 대기 310초와 이미지 업로드 20초를 확보한다.
+        if (clock.instant().plusSeconds(330).isAfter(deadline)) {
+            throw new CustomException(ReceiptErrorCode.VERIFY_TIMEOUT);
+        }
         try {
             String category = place.category() == null ? "local shop" : place.category().name();
             byte[] png = images.generateSignature(place.name(), category, DESIGNS.get(number - 1).prompt());

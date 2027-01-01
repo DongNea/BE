@@ -11,6 +11,7 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.UUID;
 
 @Component
@@ -31,8 +32,12 @@ public class S3Uploader {
 
     private String uploadPng(byte[] png, String prefix) {
         String key = prefix + UUID.randomUUID() + ".png";
-        s3Client.putObject(PutObjectRequest.builder().bucket(props.getS3().getBucket())
-                .key(key).contentType("image/png").build(), RequestBody.fromBytes(png));
+        var request = PutObjectRequest.builder().bucket(props.getS3().getBucket())
+                .key(key).contentType("image/png");
+        if (prefix.equals("items/signature/")) {
+            request.overrideConfiguration(c -> c.apiCallTimeout(Duration.ofSeconds(20)));
+        }
+        s3Client.putObject(request.build(), RequestBody.fromBytes(png));
         return "https://" + props.getS3().getBucket() + ".s3." + props.getS3().getRegion()
                 + ".amazonaws.com/" + key;
     }
@@ -47,14 +52,16 @@ public class S3Uploader {
         String storeFileName = dirName + "/" + UUID.randomUUID() + "_" + safeFilename;
 
         try {
-            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+            var putObjectRequest = PutObjectRequest.builder()
                     .bucket(props.getS3().getBucket())
                     .key(storeFileName)
-                    .contentType(file.getContentType())
-                    .build();
+                    .contentType(file.getContentType());
+            if ("receipts".equals(dirName)) {
+                putObjectRequest.overrideConfiguration(c -> c.apiCallTimeout(Duration.ofSeconds(20)));
+            }
 
             s3Client.putObject(
-                    putObjectRequest,
+                    putObjectRequest.build(),
                     RequestBody.fromInputStream(file.getInputStream(), file.getSize())
             );
 
@@ -78,12 +85,14 @@ public class S3Uploader {
         try {
             String key = extractKeyFromUrl(fileUrl);
 
-            DeleteObjectRequest deleteObjectRequest = DeleteObjectRequest.builder()
+            var deleteObjectRequest = DeleteObjectRequest.builder()
                     .bucket(props.getS3().getBucket())
-                    .key(key)
-                    .build();
+                    .key(key);
+            if (key.startsWith("receipts/") || key.startsWith("items/signature/")) {
+                deleteObjectRequest.overrideConfiguration(c -> c.apiCallTimeout(Duration.ofSeconds(5)));
+            }
 
-            s3Client.deleteObject(deleteObjectRequest);
+            s3Client.deleteObject(deleteObjectRequest.build());
             log.info("S3 파일 삭제 완료: {}", key);
         } catch (Exception e) {
             log.error("S3 파일 삭제 실패: {}", fileUrl, e);

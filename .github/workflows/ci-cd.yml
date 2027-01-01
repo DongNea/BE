@@ -77,6 +77,7 @@ jobs:
         run: |
           TAG="${{ github.run_number }}-${GITHUB_SHA::7}"
           ssh "$SERVER" docker load < image.tar.gz
+          scp deploy/nginx/https.conf "$SERVER:/opt/dongnea/receipt-template.conf"
           scp deploy/deploy.sh "$SERVER:/opt/dongnea/deploy.sh"
           ssh -o ServerAliveInterval=30 "$SERVER" bash /opt/dongnea/deploy.sh "$TAG"
 
