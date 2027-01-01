@@ -3,6 +3,9 @@ package org.example.dongnea.domain.dailyQuest.repository;
 import org.example.dongnea.domain.dailyQuest.entity.DailyQuest;
 import org.example.dongnea.domain.receipt.enums.QuestStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -24,6 +27,19 @@ public interface DailyQuestRepository extends JpaRepository<DailyQuest, Long> {
             Long userId, Long storeId, QuestStatus status, LocalDateTime now);
 
     long countByUserIdAndStatus(Long userId, QuestStatus status);
+
+    @EntityGraph(attributePaths = "store")
+    Page<DailyQuest> findByUserIdAndStatusOrderByCompletedAtDescIdDesc(
+            Long userId, QuestStatus status, Pageable pageable);
+
+    interface Totals {
+        long getCompletedCount();
+        long getEarnedTickets();
+    }
+
+    @Query("select count(q) as completedCount, coalesce(sum(q.rewardTickets), 0) as earnedTickets "
+            + "from DailyQuest q where q.user.id = :uid and q.status = :status")
+    Totals totals(@Param("uid") Long uid, @Param("status") QuestStatus status);
 
     int countByUserIdAndQuestDateAndStatus(Long userId, LocalDate questDate, QuestStatus status);
 }

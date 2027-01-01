@@ -25,6 +25,7 @@ public class UserWithdrawService {
             "delete from rooms where user_id = :userId",
             "delete from user_items where user_id = :userId",
             "delete from ticket_transactions where user_id = :userId",
+            "delete from item_generation_requests where user_id = :userId",
             "delete from gacha_records where user_id = :userId",
             "delete from daily_quest where user_id = :userId",
             "delete from review where receipt_id in (select receipt_id from receipt where user_id = :userId)",
@@ -34,6 +35,7 @@ public class UserWithdrawService {
                     + "and not exists (select 1 from user_items u where u.item_id = items.id) "
                     + "and not exists (select 1 from gacha_records g where g.item_id = items.id)",
             "update items set creator_id = null where creator_id = :userId",
+            "delete from exploration_settings where user_id = :userId",
             "delete from refresh_token where user_id = :userId",
             "delete from user where user_id = :userId"
     );
@@ -54,6 +56,12 @@ public class UserWithdrawService {
         if (user.getProfileImageUrl() != null) {
             imageUrls.add(user.getProfileImageUrl());
         }
+        imageUrls.addAll(em.createNativeQuery("""
+                select preview_image_url from item_generation_requests r
+                where r.user_id = :uid and preview_image_url is not null
+                and not exists (select 1 from user_items u where u.item_id = r.item_id and u.user_id <> :uid)
+                and not exists (select 1 from gacha_records g where g.item_id = r.item_id and g.user_id <> :uid)
+                """, String.class).setParameter("uid", userId).getResultList());
 
         DELETE_QUERIES.forEach(sql -> em.createNativeQuery(sql).setParameter("userId", userId).executeUpdate());
         em.clear();

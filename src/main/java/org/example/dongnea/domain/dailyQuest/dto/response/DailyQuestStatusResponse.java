@@ -47,30 +47,42 @@ public record DailyQuestStatusResponse(
             @Schema(description = "AVAILABLE 진행 가능, COMPLETED 완료, LOCKED 하루 최대 수를 채워 진행 불가")
             State state,
             String title,
-            String description,
             int rewardTickets,
             Long storeId,
             @Schema(description = "대형마트처럼 해당하는 카테고리가 없으면 null")
             StoreCategory category,
+            @Schema(description = "카드에 표시할 한글 업종명. 분류가 없으면 기타", example = "카페")
+            String categoryName,
             String address,
             BigDecimal latitude,
             BigDecimal longitude,
-            @Schema(description = "아직 아이콘이 없는 매장이면 null")
+            @Schema(description = "매장 아이콘 URL. 미발견 시 /images/quest-undiscovered.png")
             String iconUrl
     ) {
         public static Quest of(DailyQuest quest, boolean limitReached) {
             Store store = quest.getStore();
             State state = quest.getStatus() == QuestStatus.COMPLETED ? State.COMPLETED
                     : limitReached ? State.LOCKED : State.AVAILABLE;
-            return new Quest(quest.getId(), state, quest.getTitle(), quest.getDescription(),
-                    quest.getRewardTickets(), store.getId(), store.getCategory(), store.getAddress(),
-                    store.getLatitude(), store.getLongitude(), store.getIconUrl());
+            return new Quest(quest.getId(), state, quest.getTitle(),
+                    quest.getRewardTickets(), store.getId(), store.getCategory(),
+                    categoryName(store.getCategory()), store.getAddress(),
+                    store.getLatitude(), store.getLongitude(), QuestResponses.iconUrl(store));
+        }
+
+        private static String categoryName(StoreCategory category) {
+            if (category == null) return "기타";
+            return switch (category) {
+                case RESTAURANT -> "음식점";
+                case CAFE -> "카페";
+                case CULTURE -> "문화시설";
+                case ATTRACTION -> "관광명소";
+            };
         }
     }
 
     public record VisitedStore(Long storeId, String name, String iconUrl) {
         public static VisitedStore from(Store store) {
-            return new VisitedStore(store.getId(), store.getName(), store.getIconUrl());
+            return new VisitedStore(store.getId(), store.getName(), QuestResponses.iconUrl(store));
         }
     }
 }

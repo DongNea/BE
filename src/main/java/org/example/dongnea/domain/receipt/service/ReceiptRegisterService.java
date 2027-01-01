@@ -10,6 +10,7 @@ import org.example.dongnea.domain.dailyQuest.service.DailyQuestService;
 import org.example.dongnea.domain.receipt.dto.ReceiptInfo;
 import org.example.dongnea.domain.receipt.dto.response.ReceiptVerifyResponse;
 import org.example.dongnea.domain.receipt.entity.Receipt;
+import org.example.dongnea.domain.item.signature.SignatureService;
 import org.example.dongnea.domain.receipt.exception.ReceiptErrorCode;
 import org.example.dongnea.domain.receipt.repository.ReceiptRepository;
 import org.example.dongnea.domain.user.entity.User;
@@ -19,6 +20,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Optional;
 
 // 영수증 인증에서 DB를 쓰는 부분. 외부 API 호출이 트랜잭션에 묶이지 않도록 분리
@@ -30,6 +33,8 @@ public class ReceiptRegisterService {
     private final StoreRepository storeRepository;
     private final UserRepository userRepository;
     private final DailyQuestService dailyQuestService;
+    private final SignatureService signatures;
+    private final Clock clock;
 
     @Transactional(readOnly = true)
     public void validateNotDuplicate(ReceiptInfo info) {
@@ -50,8 +55,9 @@ public class ReceiptRegisterService {
         }
     }
 
-    @Transactional
-    public ReceiptVerifyResponse register(Long userId, ReceiptInfo info, KakaoPlace place, String imageUrl) {
+    @Transactional(timeout = 15)
+    public ReceiptVerifyResponse register(Long userId, ReceiptInfo info, KakaoPlace place, String imageUrl,
+                                          SignatureService.Draft draft, Instant deadline) {
         // 퀘스트 완료 수와 티켓이 동시 요청으로 어긋나지 않도록 먼저 잠금
         User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new CustomException(AuthErrorCode.USER_NOT_FOUND));
@@ -60,10 +66,13 @@ public class ReceiptRegisterService {
         validateNotDuplicate(info);
 
         Optional<Store> savedStore = storeRepository.findByExternalPlaceId(place.id());
-        Store store = savedStore.orElseGet(() -> storeRepository.save(Store.create(
+        // 같은 매장의 첫 보상 생성 시 영수증 FK 삽입 전에 매장 잠금을 확보한다.
+        Store store = savedStore.map(s -> storeRepository.findLockedById(s.getId()).orElseThrow())
+                .orElseGet(() -> storeRepository.save(Store.create(
                 place.id(), place.name(), place.category(), place.address(),
                 place.latitude(), place.longitude(), null, null)));
 
+        requireTime(deadline);
         Receipt receipt = receiptRepository.save(Receipt.create(
                 user, store, imageUrl, info.amount(), info.purchasedAt(),
                 info.businessNumber(), info.approvalNumber(), info.transactionNumber()));
@@ -71,6 +80,12 @@ public class ReceiptRegisterService {
         // 오늘의 퀘스트 매장이면 완료 처리하고 티켓 지급
         DailyQuest completedQuest = dailyQuestService.completeByReceipt(user, receipt).orElse(null);
 
-        return ReceiptVerifyResponse.of(receipt, store, savedStore.isEmpty(), completedQuest);
+        var reward = signatures.grant(receipt, draft);
+        requireTime(deadline);
+        return ReceiptVerifyResponse.of(receipt, store, savedStore.isEmpty(), completedQuest, reward);
+    }
+
+    private void requireTime(Instant deadline) {
+        if (!clock.instant().isBefore(deadline)) throw new CustomException(ReceiptErrorCode.VERIFY_TIMEOUT);
     }
 }

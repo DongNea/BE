@@ -66,6 +66,20 @@ class StoreClientTest {
                         e -> assertThat(e.getErrorCode()).isEqualTo(StoreErrorCode.STORE_CHECK_FAILED));
     }
 
+    @Test
+    void 검색어로_주변_매장을_찾고_매장이_아닌_곳은_제외한다() {
+        KakaoPlaceClient client = new KakaoPlaceClient(builder, "key");
+        server.expect(requestTo("https://dapi.kakao.com/v2/local/search/keyword.json"
+                        + "?query=A%26B&x=127.0&y=37.58&radius=20000&sort=distance"))
+                .andRespond(withSuccess("""
+                        {"documents":[
+                         {"id":"1","place_name":"A&B역","category_group_code":"SW8","road_address_name":"a","address_name":"b","x":"127.0","y":"37.5"},
+                         {"id":"2","place_name":"A&B 카페","category_group_code":"CE7","road_address_name":"a","address_name":"b","x":"127.0","y":"37.5"},
+                         {"id":"3","place_name":"A&B 옷가게","category_group_code":"","road_address_name":"a","address_name":"b","x":"127.0","y":"37.5"}]}
+                        """, MediaType.APPLICATION_JSON));
+        assertThat(client.searchStores("A&B", 37.58, 127.0)).extracting(KakaoPlace::id).containsExactly("2", "3");
+    }
+
     @ParameterizedTest
     @CsvSource({"01,ACTIVE", "02,CLOSED", "03,CLOSED", "'',UNREGISTERED"})
     void 사업자_상태를_변환한다(String code, BusinessStatus expected) {

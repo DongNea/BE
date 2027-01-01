@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.dongnea.common.exception.CustomException;
 import org.example.dongnea.common.s3.S3Uploader;
+import org.example.dongnea.domain.item.signature.SignatureService;
 import org.example.dongnea.domain.store.client.BusinessStatusClient;
 import org.example.dongnea.domain.store.client.KakaoPlace;
 import org.example.dongnea.domain.store.client.KakaoPlaceClient;
@@ -18,8 +19,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -35,8 +41,13 @@ public class ReceiptService {
     private final ReceiptRegisterService receiptRegisterService;
     private final S3Uploader s3Uploader;
     private final Clock clock;
+    private final SignatureService signatures;
+    private final ConcurrentHashMap<String, CountDownLatch> generating = new ConcurrentHashMap<>();
+    private static final Duration REQUEST_LIMIT = Duration.ofSeconds(450);
+    private static final long LOCK_WAIT_NANOS = TimeUnit.SECONDS.toNanos(10);
 
     public ReceiptVerifyResponse verify(Long userId, MultipartFile image) {
+        Instant deadline = clock.instant().plus(REQUEST_LIMIT);
         // 1. 영수증 정보 추출
         ReceiptInfo info = receiptOcrClient.extract(readImage(image), image.getContentType());
 
@@ -52,16 +63,54 @@ public class ReceiptService {
         receiptRegisterService.validateNotDuplicate(info);
 
         // 3. 실제로 영업 중인 매장인지 확인
+        requireTime(deadline);
         KakaoPlace place = verifyStore(info);
 
         // 4. 매장(처음 보는 곳이면)과 영수증 저장
+        requireTime(deadline);
         String imageUrl = s3Uploader.upload(image, IMAGE_DIR);
         try {
-            return register(userId, info, place, imageUrl);
+            CountDownLatch lease = acquire(place.id(), deadline);
+            try {
+                requireTime(deadline);
+                receiptRegisterService.validateNotDuplicate(info);
+                var draft = signatures.prepare(userId, place, purchasedDate, deadline);
+                boolean used = false;
+                try {
+                    var result = register(userId, info, place, imageUrl, draft, deadline);
+                    used = draft != null && draft.url().equals(result.signatureReward().imageUrl());
+                    return result;
+                } finally {
+                    if (draft != null && !used) s3Uploader.delete(draft.url());
+                }
+            } finally {
+                generating.remove(place.id(), lease);
+                lease.countDown();
+            }
         } catch (RuntimeException e) {
             s3Uploader.delete(imageUrl);
             throw e;
         }
+    }
+
+    private void requireTime(Instant deadline) {
+        if (!clock.instant().isBefore(deadline)) throw new CustomException(ReceiptErrorCode.VERIFY_TIMEOUT);
+    }
+
+    private CountDownLatch acquire(String placeId, Instant deadline) {
+        long budget = Math.min(LOCK_WAIT_NANOS, Duration.between(clock.instant(), deadline).toNanos());
+        long started = System.nanoTime();
+        var lease = new CountDownLatch(1);
+        try {
+            while (System.nanoTime() - started < budget) {
+                var current = generating.putIfAbsent(placeId, lease);
+                if (current == null) return lease;
+                if (!current.await(budget - (System.nanoTime() - started), TimeUnit.NANOSECONDS)) break;
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        throw new CustomException(ReceiptErrorCode.VERIFY_TIMEOUT);
     }
 
     private KakaoPlace verifyStore(ReceiptInfo info) {
@@ -76,13 +125,16 @@ public class ReceiptService {
         return place;
     }
 
-    private ReceiptVerifyResponse register(Long userId, ReceiptInfo info, KakaoPlace place, String imageUrl) {
+    private ReceiptVerifyResponse register(Long userId, ReceiptInfo info, KakaoPlace place, String imageUrl,
+                                           SignatureService.Draft draft, Instant deadline) {
+        requireTime(deadline);
         try {
-            return receiptRegisterService.register(userId, info, place, imageUrl);
+            return receiptRegisterService.register(userId, info, place, imageUrl, draft, deadline);
         } catch (DataIntegrityViolationException e) {
             // 동시 요청이 같은 매장이나 영수증을 먼저 저장한 경우.
             // 다시 실행하면 저장된 매장을 쓰거나 중복 영수증 에러가 남
-            return receiptRegisterService.register(userId, info, place, imageUrl);
+            requireTime(deadline);
+            return receiptRegisterService.register(userId, info, place, imageUrl, draft, deadline);
         }
     }
 

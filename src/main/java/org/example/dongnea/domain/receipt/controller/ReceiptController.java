@@ -28,7 +28,8 @@ public class ReceiptController {
             summary = "영수증 인증",
             description = "영수증 이미지(JPG, PNG)를 인식해 오늘 영수증인지, 중복인지, 영업 중인 매장인지 확인하고 저장합니다. "
                     + "처음 등록되는 매장이면 매장도 저장하고 isNewStore=true를 반환합니다. "
-                    + "진행 중인 일일 퀘스트의 매장이면 퀘스트를 완료하고 티켓을 지급합니다.")
+                    + "매장별 하루 첫 인증에 아이템 1개를 지급합니다. 1·3·6·9·12회차에 새 종류를 지급하며 최초 생성 시 응답까지 기다려 주세요. "
+                    + "퀘스트 완료 시에는 티켓을 추가 지급합니다. signatureReward.granted=false는 당일 재방문입니다.")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<ReceiptVerifyResponse>> verify(
             @LoginUser Long userId,

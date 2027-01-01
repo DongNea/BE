@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>동네 새싹 화분</title>
+  <ellipse cx="64" cy="111" rx="32" ry="8" fill="#915531" opacity=".16"/>
+  <g stroke="#865336" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#ea9866" d="M34 70h60l-7 34c-3 12-43 12-46 0Z"/>
+    <path fill="#ffcf99" d="M30 60h68v12c-4 15-64 15-68 0Z"/>
+    <ellipse cx="64" cy="60" rx="34" ry="12" fill="#ffe3b4"/>
+    <ellipse cx="64" cy="61" rx="26" ry="7" fill="#aa7551"/>
+    <path fill="#a2bd5c" d="M64 53Q36 65 18 30q39-8 46 23Z"/>
+    <path fill="#c4d878" d="M62 46Q57 13 102 11q-2 37-40 35Z"/>
+    <path fill="none" d="M64 62Q58 39 87 24M63 53 36 38"/>
+    <path fill="#fff3cf" stroke="none" d="M64 104Q44 91 56 87q5-2 8 4 3-6 8-4 12 4-8 17"/>
+  </g>
+</svg>
