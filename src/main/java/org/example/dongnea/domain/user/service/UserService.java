@@ -5,6 +5,8 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import lombok.RequiredArgsConstructor;
 import org.example.dongnea.common.exception.CustomException;
 import org.example.dongnea.config.jwt.JwtTokenProvider;
+import org.example.dongnea.domain.exploration.entity.ExplorationSetting;
+import org.example.dongnea.domain.exploration.repository.ExplorationSettingRepository;
 import org.example.dongnea.domain.user.dto.request.GoogleLoginRequest;
 import org.example.dongnea.domain.user.dto.request.TokenRefreshRequest;
 import org.example.dongnea.domain.user.dto.response.GoogleLoginResponse;
@@ -41,6 +43,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final ExplorationSettingRepository explorationSettingRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final GoogleIdTokenVerifier googleIdTokenVerifier;
     private final Clock clock;
@@ -180,6 +183,7 @@ public class UserService {
                 // 동시 요청으로 그 사이에 동일 이메일 계정이 생성된 경우
                 throw new CustomException(AuthErrorCode.DUPLICATE_EMAIL);
             }
+            explorationSettingRepository.save(ExplorationSetting.createDefault(user));
             isNewUser = true;
         }
 

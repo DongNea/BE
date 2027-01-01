@@ -34,6 +34,7 @@ public class UserWithdrawService {
                     + "and not exists (select 1 from user_items u where u.item_id = items.id) "
                     + "and not exists (select 1 from gacha_records g where g.item_id = items.id)",
             "update items set creator_id = null where creator_id = :userId",
+            "delete from exploration_settings where user_id = :userId",
             "delete from refresh_token where user_id = :userId",
             "delete from user where user_id = :userId"
     );
