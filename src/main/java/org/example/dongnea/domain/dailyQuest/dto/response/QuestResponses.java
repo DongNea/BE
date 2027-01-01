@@ -6,6 +6,7 @@ import org.example.dongnea.domain.dailyQuest.dto.response.DailyQuestStatusRespon
 import org.example.dongnea.domain.dailyQuest.dto.response.DailyQuestStatusResponse.VisitedStore;
 import org.example.dongnea.domain.dailyQuest.entity.DailyQuest;
 import org.example.dongnea.domain.item.entity.Item;
+import org.example.dongnea.domain.store.entity.Store;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -14,6 +15,11 @@ import java.util.Map;
 
 public final class QuestResponses {
     private QuestResponses() {}
+
+    static String iconUrl(Store store) {
+        String url = store.getIconUrl();
+        return url == null || url.isBlank() ? "/images/quest-undiscovered.svg" : url;
+    }
 
     public record Daily(
             boolean assignable,
@@ -38,7 +44,10 @@ public final class QuestResponses {
     public record QuestSummary(long totalCompletedCount, int ticketBalance, long totalEarnedTickets) {}
 
     public record Completed(
-            Long questId, String title, LocalDate questDate, int rewardTickets,
+            Long questId,
+            @Schema(description = "달성한 매장 이름") String title,
+            @Schema(description = "획득한 아이템 이름. 지급 기록이 없으면 null") String description,
+            LocalDate questDate, int rewardTickets,
             @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime completedAt,
             Long storeId, String storeName, String iconUrl,
             @Schema(description = "기록 좌측 이미지. 지급 이미지가 없으면 매장 아이콘") String itemImageUrl,
@@ -46,11 +55,13 @@ public final class QuestResponses {
             Long itemId, String itemName) {
         public static Completed from(DailyQuest q, Item item) {
             var store = q.getStore();
+            String icon = QuestResponses.iconUrl(store);
             String image = item == null || item.getImageUrl() == null || item.getImageUrl().isBlank()
-                    ? store.getIconUrl() : item.getImageUrl();
-            return new Completed(q.getId(), q.getTitle(), q.getQuestDate(), q.getRewardTickets(),
-                    q.getCompletedAt(), store.getId(), store.getName(), store.getIconUrl(), image,
-                    item == null ? 0 : 1, item == null ? null : item.getId(), item == null ? null : item.getName());
+                    ? icon : item.getImageUrl();
+            String itemName = item == null ? null : item.getName();
+            return new Completed(q.getId(), store.getName(), itemName, q.getQuestDate(), q.getRewardTickets(),
+                    q.getCompletedAt(), store.getId(), store.getName(), icon, image,
+                    item == null ? 0 : 1, item == null ? null : item.getId(), itemName);
         }
     }
 }

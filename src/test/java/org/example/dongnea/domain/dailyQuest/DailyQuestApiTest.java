@@ -120,6 +120,10 @@ class DailyQuestApiTest {
         assign().andExpect(jsonPath("$.result.assignable").value(false))
                 .andExpect(jsonPath("$.result.quests.length()").value(5))
                 .andExpect(jsonPath("$.result.quests[0].state").value("AVAILABLE"))
+                .andExpect(jsonPath("$.result.quests[0].description").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.result.quests[0].category").value("CAFE"))
+                .andExpect(jsonPath("$.result.quests[0].categoryName").value("카페"))
+                .andExpect(jsonPath("$.result.quests[0].iconUrl").value("/images/quest-undiscovered.svg"))
                 .andExpect(jsonPath("$.result.quests[0].rewardTickets").value(1))
                 .andExpect(jsonPath("$.result.nextAssignAt").value("2026-05-11 09:00:00"));
         List<String> first = questPlaceIds();
@@ -173,7 +177,10 @@ class DailyQuestApiTest {
                 """, place);
         verifyReceipt(place, 1).andExpect(status().isCreated());
         verifyReceipt(place, 2).andExpect(status().isCreated());
+        jdbc.update("update daily_quest set title = '이전 퀘스트 제목' where user_id = ?", userId);
         mvc.perform(get("/api/quests/completed")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.content[0].title").value(place))
+                .andExpect(jsonPath("$.result.content[0].description").value("Tree"))
                 .andExpect(jsonPath("$.result.content[0].itemName").value("Tree"))
                 .andExpect(jsonPath("$.result.content[0].itemImageUrl").value("https://example.com/tree.png"));
         mvc.perform(get("/api/items/owned")).andExpect(jsonPath("$.result[0].ownedCount").value(1));
@@ -300,6 +307,10 @@ class DailyQuestApiTest {
         var places = questPlaceIds();
         var ids = jdbc.queryForList("select daily_quest_id from daily_quest order by daily_quest_id", Long.class);
         String detail = "/api/quests/daily/" + ids.get(4);
+        mvc.perform(get(detail)).andExpect(jsonPath("$.result.quest.description").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.result.quest.categoryName").value("카페"))
+                .andExpect(jsonPath("$.result.quest.iconUrl").value("/images/quest-undiscovered.svg"));
+        mvc.perform(get("/images/quest-undiscovered.svg")).andExpect(status().isOk());
         mvc.perform(get(detail)).andExpect(jsonPath("$.result.canComplete").value(true))
                 .andExpect(jsonPath("$.result.storeName").value(places.get(4)));
         for (int i = 0; i < 2; i++) verifyReceipt(places.get(i), i).andExpect(status().isCreated());
