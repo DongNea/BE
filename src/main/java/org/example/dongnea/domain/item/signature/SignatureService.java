@@ -63,7 +63,7 @@ public class SignatureService {
             Item item = items.get(n);
             int unlock = UNLOCK_AT.get(n - 1);
             if (item == null) {
-                slots.add(new Slot(n, unlock, State.UNDISCOVERED, null, null, null, 0));
+                slots.add(new Slot(n, unlock, State.UNDISCOVERED, null, null, "/images/quest-undiscovered.png", 0));
             } else {
                 long count = counts.getOrDefault(item.getId(), 0L);
                 slots.add(new Slot(n, unlock, count > 0 ? State.OWNED : State.UNOWNED,

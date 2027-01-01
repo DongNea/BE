@@ -123,7 +123,7 @@ class DailyQuestApiTest {
                 .andExpect(jsonPath("$.result.quests[0].description").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$.result.quests[0].category").value("CAFE"))
                 .andExpect(jsonPath("$.result.quests[0].categoryName").value("카페"))
-                .andExpect(jsonPath("$.result.quests[0].iconUrl").value("/images/quest-undiscovered.svg"))
+                .andExpect(jsonPath("$.result.quests[0].iconUrl").value("/images/quest-undiscovered.png"))
                 .andExpect(jsonPath("$.result.quests[0].rewardTickets").value(1))
                 .andExpect(jsonPath("$.result.nextAssignAt").value("2026-05-11 09:00:00"));
         List<String> first = questPlaceIds();
@@ -309,8 +309,15 @@ class DailyQuestApiTest {
         String detail = "/api/quests/daily/" + ids.get(4);
         mvc.perform(get(detail)).andExpect(jsonPath("$.result.quest.description").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$.result.quest.categoryName").value("카페"))
-                .andExpect(jsonPath("$.result.quest.iconUrl").value("/images/quest-undiscovered.svg"));
-        mvc.perform(get("/images/quest-undiscovered.svg")).andExpect(status().isOk());
+                .andExpect(jsonPath("$.result.quest.iconUrl").value("/images/quest-undiscovered.png"));
+        mvc.perform(get("/images/quest-undiscovered.png")).andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"));
+        var storeId = jdbc.queryForObject("select store_id from daily_quest where daily_quest_id = ?", Long.class, ids.get(4));
+        var list = mvc.perform(get("/api/stores/" + storeId + "/items"))
+                .andExpect(jsonPath("$.result.items.length()").value(5));
+        for (int i = 0; i < 5; i++) {
+            list.andExpect(jsonPath("$.result.items[" + i + "].imageUrl").value("/images/quest-undiscovered.png"));
+        }
         mvc.perform(get(detail)).andExpect(jsonPath("$.result.canComplete").value(true))
                 .andExpect(jsonPath("$.result.storeName").value(places.get(4)));
         for (int i = 0; i < 2; i++) verifyReceipt(places.get(i), i).andExpect(status().isCreated());
@@ -366,7 +373,9 @@ class DailyQuestApiTest {
                     var id = jdbc.queryForObject("select store_id from store", Long.class);
                     mvc.perform(get("/api/stores/" + id + "/items"))
                             .andExpect(jsonPath("$.result.items[0].state").value("UNOWNED"))
-                            .andExpect(jsonPath("$.result.items[1].state").value("UNDISCOVERED"));
+                            .andExpect(jsonPath("$.result.items[0].imageUrl").value("https://signature.png"))
+                            .andExpect(jsonPath("$.result.items[1].state").value("UNDISCOVERED"))
+                            .andExpect(jsonPath("$.result.items[1].imageUrl").value("/images/quest-undiscovered.png"));
                 }
                 int second = uid.equals(firstUser) ? 1 : 2;
                 verifyReceipt("shared", second).andExpect(status().isCreated())
