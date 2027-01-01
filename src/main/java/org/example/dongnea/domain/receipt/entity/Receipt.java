@@ -3,7 +3,7 @@ package org.example.dongnea.domain.receipt.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.example.dongnea.common.entity.BaseEntity;
-import org.example.dongnea.domain.Store.entity.Store;
+import org.example.dongnea.domain.store.entity.Store;
 import org.example.dongnea.domain.user.entity.User;
 
 import java.time.LocalDateTime;

@@ -4,10 +4,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.dongnea.common.exception.CustomException;
 import org.example.dongnea.common.s3.S3Uploader;
-import org.example.dongnea.domain.Store.client.BusinessStatusClient;
-import org.example.dongnea.domain.Store.client.KakaoPlace;
-import org.example.dongnea.domain.Store.client.KakaoPlaceClient;
-import org.example.dongnea.domain.Store.exception.StoreErrorCode;
+import org.example.dongnea.domain.store.client.BusinessStatusClient;
+import org.example.dongnea.domain.store.client.KakaoPlace;
+import org.example.dongnea.domain.store.client.KakaoPlaceClient;
+import org.example.dongnea.domain.store.exception.StoreErrorCode;
 import org.example.dongnea.domain.receipt.dto.ReceiptInfo;
 import org.example.dongnea.domain.receipt.util.ReceiptOcrClient;
 import org.example.dongnea.domain.receipt.dto.response.ReceiptVerifyResponse;
@@ -67,10 +67,6 @@ public class ReceiptService {
     private KakaoPlace verifyStore(ReceiptInfo info) {
         KakaoPlace place = kakaoPlaceClient.findStore(info.storeAddress(), info.storeName())
                 .orElseThrow(() -> new CustomException(StoreErrorCode.STORE_NOT_FOUND));
-
-        if (place.category() == null) {
-            throw new CustomException(StoreErrorCode.UNSUPPORTED_CATEGORY);
-        }
 
         switch (businessStatusClient.getStatus(info.businessNumber())) {
             case ACTIVE -> { }
